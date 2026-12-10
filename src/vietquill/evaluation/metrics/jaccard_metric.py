@@ -1,4 +1,8 @@
 from vietquill.evaluation.metrics.base_metric import BaseMetric
+from vietquill.evaluation.metrics.vncorenlp_utils import (
+    DEFAULT_VNCORENLP_DIR,
+    vncorenlp_tokenize,
+)
 
 try:
     from underthesea import word_tokenize as uts_tokenize
@@ -19,13 +23,15 @@ class JaccardMetric(BaseMetric):
         - whitespace
         - underthesea
         - pyvi
+        - vncorenlp (py-vncorenlp, requires Java)
     """
 
-    def __init__(self, tokenizer="whitespace", lowercase=True):
+    def __init__(self, tokenizer="whitespace", lowercase=True, vncorenlp_dir=DEFAULT_VNCORENLP_DIR):
         self.intersection = 0
         self.union = 0
         self.lowercase = lowercase
         self.tokenizer_name = tokenizer
+        self.vncorenlp_dir = vncorenlp_dir
 
     def tokenize(self, text):
         if self.lowercase:
@@ -49,6 +55,9 @@ class JaccardMetric(BaseMetric):
                     "Run: pip install pyvi"
                 )
             return pyvi_tokenize(text).split()
+
+        elif self.tokenizer_name == "vncorenlp":
+            return vncorenlp_tokenize(text, self.vncorenlp_dir)
 
         else:
             raise ValueError(

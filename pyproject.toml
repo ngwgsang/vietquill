@@ -52,6 +52,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+vncorenlp = [
+    "py-vncorenlp",
+]
 dev = [
 "build",
 "twine",

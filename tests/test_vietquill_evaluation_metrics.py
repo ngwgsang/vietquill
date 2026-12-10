@@ -18,6 +18,18 @@ def test_jaccard_metric():
     assert 0 <= score <= 1.0
     print(f"Jaccard Score: {score}")
 
+def test_jaccard_metric_vncorenlp():
+    print("Testing JaccardMetric with vncorenlp tokenizer...")
+    try:
+        metric = JaccardMetric(tokenizer="vncorenlp")
+        assert "lập_trình" in metric.tokenize(SENTENCE1)
+        score = metric.score(SENTENCE1, SENTENCE2)
+        assert isinstance(score, float)
+        assert 0 <= score <= 1.0
+        print(f"Jaccard Score (vncorenlp): {score}")
+    except ImportError as e:
+        print(f"Skipping vncorenlp: {e}")
+
 def test_bleu_metric():
     print("Testing BLEUMetric...")
     try:
@@ -28,6 +40,18 @@ def test_bleu_metric():
         print(f"BLEU Score: {score}")
     except ImportError as e:
         print(f"Skipping BLEUMetric: {e}")
+
+def test_bleu_metric_vncorenlp():
+    print("Testing BLEUMetric with vncorenlp tokenizer...")
+    try:
+        metric = BLEUMetric(tokenizer="vncorenlp")
+        assert "lập_trình" in metric.tokenize(SENTENCE1)
+        score = metric.score(SENTENCE1, REFERENCE)
+        assert isinstance(score, float)
+        assert 0 <= score <= 1.0
+        print(f"BLEU Score (vncorenlp): {score}")
+    except ImportError as e:
+        print(f"Skipping vncorenlp: {e}")
 
 def test_bertscore_metric():
     print("Testing BERTScoreMetric...")

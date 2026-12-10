@@ -1,14 +1,14 @@
 from vietquill.evaluation.estimators.base_est import BaseEstimator
-from vietquill.evaluation.metrics.jaccard_metric import JaccardMetric
+from vietquill.evaluation.metrics.jaccard_metric import JaccardMetric, DEFAULT_VNCORENLP_DIR
 
 class LexicalEstimator(BaseEstimator):
     """
     Estimator for lexical similarity between Vietnamese sentences using Jaccard similarity.
     """
     
-    def __init__(self, model=None, tokenizer="whitespace", **kwargs):
+    def __init__(self, model=None, tokenizer="whitespace", vncorenlp_dir=DEFAULT_VNCORENLP_DIR, **kwargs):
         super().__init__(model=model, **kwargs)
-        self.lexical_metric = JaccardMetric(tokenizer=tokenizer)
+        self.lexical_metric = JaccardMetric(tokenizer=tokenizer, vncorenlp_dir=vncorenlp_dir)
 
     def estimate(self, sentence1, sentence2):
         """

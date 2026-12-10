@@ -1,4 +1,8 @@
 from vietquill.evaluation.metrics.base_metric import BaseMetric
+from vietquill.evaluation.metrics.vncorenlp_utils import (
+    DEFAULT_VNCORENLP_DIR,
+    vncorenlp_tokenize,
+)
 
 try:
     from nltk.translate.bleu_score import sentence_bleu, SmoothingFunction
@@ -16,9 +20,15 @@ except ImportError:
 class BLEUMetric(BaseMetric):
     """
     BLEU metric for Vietnamese paraphrase evaluation.
+
+    Supported tokenizers:
+        - whitespace
+        - underthesea
+        - nltk
+        - vncorenlp (py-vncorenlp, requires Java)
     """
 
-    def __init__(self, tokenizer="whitespace", lowercase=True):
+    def __init__(self, tokenizer="whitespace", lowercase=True, vncorenlp_dir=DEFAULT_VNCORENLP_DIR):
         if sentence_bleu is None:
             raise ImportError(
                 "nltk is not installed. "
@@ -26,6 +36,7 @@ class BLEUMetric(BaseMetric):
             )
         
         self.tokenizer_name = tokenizer
+        self.vncorenlp_dir = vncorenlp_dir
         self.lowercase = lowercase
         self.scores = []
         self.smoother = SmoothingFunction().method1
@@ -44,6 +55,8 @@ class BLEUMetric(BaseMetric):
             if word_tokenize is None:
                 raise ImportError("nltk is not installed.")
             return word_tokenize(text)
+        elif self.tokenizer_name == "vncorenlp":
+            return vncorenlp_tokenize(text, self.vncorenlp_dir)
         else:
             return text.strip().split()
 
