@@ -48,6 +48,7 @@ dependencies = [
     "parascore",
     "tiktoken",
     "sentencepiece",
+    "protobuf>=7.36.1",
     "openai>=1.0.0",
 ]
 

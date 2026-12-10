@@ -16,6 +16,9 @@
   <a href="https://pypi.org/project/vietquill/">
     <img src="https://img.shields.io/pypi/pyversions/vietquill?color=B7181F" alt="Python">
   </a>
+  <a href="https://pepy.tech/project/vietquill">
+    <img src="https://img.shields.io/pypi/dm/vietquill?color=B7181F" alt="Downloads">
+  </a>
   <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/ngwgsang/vietquill?color=B7181F" alt="License">
   </a>

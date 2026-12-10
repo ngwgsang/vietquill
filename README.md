@@ -32,6 +32,9 @@
     <img src="https://img.shields.io/badge/IEEE%20Xplore-Paper-B7181F?logo=IEEE&logoColor=white" alt="IEEE Xplore">
   </a>
   <img src="https://img.shields.io/github/stars/ngwgsang/vietquill?color=B7181F" alt="GitHub Stars">
+    <a href="https://pepy.tech/project/vietquill">
+    <img src="https://static.pepy.tech/badge/vietquill" alt="Downloads">
+  </a>
 </p>
 
 <p align="center">
