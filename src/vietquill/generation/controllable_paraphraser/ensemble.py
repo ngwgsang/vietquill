@@ -174,6 +174,8 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
                 )
 
         def _generate_batch(inputs, model, indices):
+            if not inputs:
+                return
             step = batch_size or len(inputs)
             for start in range(0, len(inputs), step):
                 _generate_chunk(

@@ -57,6 +57,12 @@ def test_batch_paraphraser():
         assert isinstance(paraphrase, list)
         assert len(paraphrase) <= 2
 
+    # Batches with only questions (or only sentences) leave one model group empty
+    questions_only = [s for s in sentences if s.endswith("?")]
+    results = paraphraser.paraphrases(questions_only, num_candidates=1)
+    assert len(results) == len(questions_only)
+    assert all(isinstance(r, list) and r for r in results)
+
 
 if __name__ == "__main__":
     test_auto_model_for_paraphrase_generation()
