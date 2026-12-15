@@ -71,6 +71,8 @@ for orig, cands in zip(sentences, batch_results):
         print(f"  -> {c}")
 ```
 
+`batch_size` is the number of texts per `generate()` call and defaults to `16` (`generation.batch_size` in the config), so large inputs are always processed in chunks. Each text expands into `num_beams` (at least `num_candidates + oversample`) sequences, so lower `batch_size` if you run out of GPU memory.
+
 ---
 
 ### Style Presets

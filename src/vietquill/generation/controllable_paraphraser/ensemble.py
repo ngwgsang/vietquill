@@ -114,7 +114,8 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
         Args:
             texts: List of input texts to paraphrase.
             **kwargs: Generation parameters and control values (same as paraphrase method).
-                - batch_size (int, optional): Chunk size for batch processing.
+                - batch_size (int, optional): Texts per generate() call. Defaults to
+                  ``generation.batch_size`` in the config (16).
 
         Returns:
             List of lists of paraphrased strings matching the original text order.
@@ -129,7 +130,7 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
 
         sem_norm, syn_norm, lex_norm = self._resolve_controls(kwargs)
         estimator, min_semantic = self._pop_quality_filter(kwargs)
-        batch_size = kwargs.pop("batch_size", None)
+        batch_size = self._pop_batch_size(kwargs)
         gen_kwargs, max_length, num_candidates = self._prepare_gen_kwargs(kwargs)
         actual_num_return = gen_kwargs["num_return_sequences"]
 
@@ -165,23 +166,26 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
 
             decoded = self.tokenizer.batch_decode(outputs, skip_special_tokens=True)
 
-            for i, orig_idx in enumerate(indices):
-                start_idx = i * actual_num_return
-                end_idx = start_idx + actual_num_return
-                candidates = decoded[start_idx:end_idx]
-                results[orig_idx] = self._postprocess(
-                    texts[orig_idx], candidates, num_candidates, estimator, min_semantic
-                )
+            candidate_lists = [
+                decoded[i * actual_num_return : (i + 1) * actual_num_return]
+                for i in range(len(indices))
+            ]
+            processed = self._postprocess_batch(
+                [texts[idx] for idx in indices],
+                candidate_lists,
+                num_candidates,
+                estimator,
+                min_semantic,
+            )
+            for orig_idx, paraphrases in zip(indices, processed):
+                results[orig_idx] = paraphrases
 
         def _generate_batch(inputs, model, indices):
-            if not inputs:
-                return
-            step = batch_size or len(inputs)
-            for start in range(0, len(inputs), step):
+            for start in range(0, len(inputs), batch_size):
                 _generate_chunk(
-                    inputs[start : start + step],
+                    inputs[start : start + batch_size],
                     model,
-                    indices[start : start + step],
+                    indices[start : start + batch_size],
                 )
 
         _generate_batch(sentence_inputs, self.model_sentence, sentence_indices)

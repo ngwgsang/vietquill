@@ -1,5 +1,5 @@
 import logging
-from typing import Dict
+from typing import Dict, List, Sequence, Tuple
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from vietquill.evaluation.estimators.base_est import BaseEstimator
@@ -7,6 +7,46 @@ from vietquill.utils.config import get_config
 from vietquill.config import MODELS
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_ESTIMATE_BATCH_SIZE = 32
+
+
+def _to_scores(prediction) -> Dict[str, float]:
+    """Clips a (lexical, syntactic, semantic) regression row to [0, 100] and rounds it."""
+    lexical, syntactic, semantic = (
+        round(max(0.0, min(100.0, float(value))), 2) for value in prediction[:3]
+    )
+    return {
+        "lexical_score": lexical,
+        "syntactic_score": syntactic,
+        "semantic_score": semantic,
+    }
+
+
+def _predict_pairs(
+    model,
+    tokenizer,
+    device: str,
+    pairs: Sequence[Tuple[str, str]],
+    batch_size: int,
+) -> List[Dict[str, float]]:
+    """Scores sentence pairs with a regression model in chunks of ``batch_size``."""
+    results = []
+    for start in range(0, len(pairs), batch_size):
+        chunk = pairs[start : start + batch_size]
+        inputs = tokenizer(
+            [f"{sentence1} [SEP] {sentence2}" for sentence1, sentence2 in chunk],
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=256,
+        ).to(device)
+
+        with torch.no_grad():
+            predictions = model(**inputs).logits.cpu().numpy()
+
+        results.extend(_to_scores(row) for row in predictions)
+    return results
 
 
 class EnsembleModelForParaphraseQualityEstimation(BaseEstimator):
@@ -52,6 +92,44 @@ class EnsembleModelForParaphraseQualityEstimation(BaseEstimator):
         self.model_question.to(self.device)
         self.model_question.eval()
 
+    def estimate_batch(
+        self,
+        pairs: Sequence[Tuple[str, str]],
+        batch_size: int = DEFAULT_ESTIMATE_BATCH_SIZE,
+    ) -> List[Dict[str, float]]:
+        """
+        Estimate scores for many (source, paraphrase) pairs in batches.
+        Pairs whose source is a question are routed to the question model.
+
+        Args:
+            pairs: Sequence of (sentence1, sentence2) tuples.
+            batch_size: Number of pairs per forward pass.
+
+        Returns:
+            One score dictionary per pair, in input order.
+        """
+        results = [None] * len(pairs)
+        sentence_indices, question_indices = [], []
+        for idx, (sentence1, _) in enumerate(pairs):
+            if sentence1.strip().endswith("?"):
+                question_indices.append(idx)
+            else:
+                sentence_indices.append(idx)
+
+        for model, indices in (
+            (self.model_sentence, sentence_indices),
+            (self.model_question, question_indices),
+        ):
+            if not indices:
+                continue
+            scores = _predict_pairs(
+                model, self.tokenizer, self.device, [pairs[i] for i in indices], batch_size
+            )
+            for idx, score in zip(indices, scores):
+                results[idx] = score
+
+        return results
+
     def estimate(self, sentence1: str, sentence2: str) -> Dict[str, float]:
         """
         Estimate lexical, syntactic, and semantic scores using the appropriate trained model.
@@ -64,33 +142,7 @@ class EnsembleModelForParaphraseQualityEstimation(BaseEstimator):
         Returns:
             Dictionary containing predicted scores (lexical_score, syntactic_score, semantic_score).
         """
-        is_question = sentence1.strip().endswith("?")
-        model = self.model_question if is_question else self.model_sentence
-
-        input_text = f"{sentence1} [SEP] {sentence2}"
-
-        inputs = self.tokenizer(
-            input_text,
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            max_length=256,
-        ).to(self.device)
-
-        with torch.no_grad():
-            outputs = model(**inputs)
-            predictions = outputs.logits.cpu().numpy()[0]
-
-        # Clip scores to [0, 100] range
-        lexical_score = max(0.0, min(100.0, float(predictions[0])))
-        syntactic_score = max(0.0, min(100.0, float(predictions[1])))
-        semantic_score = max(0.0, min(100.0, float(predictions[2])))
-
-        return {
-            "lexical_score": round(lexical_score, 2),
-            "syntactic_score": round(syntactic_score, 2),
-            "semantic_score": round(semantic_score, 2),
-        }
+        return self.estimate_batch([(sentence1, sentence2)])[0]
 
 
 class AutoModelForQualityEstimation(BaseEstimator):
@@ -128,6 +180,23 @@ class AutoModelForQualityEstimation(BaseEstimator):
         self.model.to(self.device)
         self.model.eval()
 
+    def estimate_batch(
+        self,
+        pairs: Sequence[Tuple[str, str]],
+        batch_size: int = DEFAULT_ESTIMATE_BATCH_SIZE,
+    ) -> List[Dict[str, float]]:
+        """
+        Estimate scores for many (source, paraphrase) pairs in batches.
+
+        Args:
+            pairs: Sequence of (sentence1, sentence2) tuples.
+            batch_size: Number of pairs per forward pass.
+
+        Returns:
+            One score dictionary per pair, in input order.
+        """
+        return _predict_pairs(self.model, self.tokenizer, self.device, list(pairs), batch_size)
+
     def estimate(self, sentence1: str, sentence2: str) -> Dict[str, float]:
         """
         Estimate lexical, syntactic, and semantic scores using the loaded model.
@@ -139,30 +208,7 @@ class AutoModelForQualityEstimation(BaseEstimator):
         Returns:
             Dictionary containing predicted scores (lexical_score, syntactic_score, semantic_score).
         """
-        input_text = f"{sentence1} [SEP] {sentence2}"
-
-        inputs = self.tokenizer(
-            input_text,
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            max_length=256,
-        ).to(self.device)
-
-        with torch.no_grad():
-            outputs = self.model(**inputs)
-            predictions = outputs.logits.cpu().numpy()[0]
-
-        # Clip scores to [0, 100] range
-        lexical_score = max(0.0, min(100.0, float(predictions[0])))
-        syntactic_score = max(0.0, min(100.0, float(predictions[1])))
-        semantic_score = max(0.0, min(100.0, float(predictions[2])))
-
-        return {
-            "lexical_score": round(lexical_score, 2),
-            "syntactic_score": round(syntactic_score, 2),
-            "semantic_score": round(semantic_score, 2),
-        }
+        return self.estimate_batch([(sentence1, sentence2)])[0]
 
 
 # Backward compatibility alias

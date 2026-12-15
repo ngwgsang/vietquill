@@ -16,6 +16,8 @@ GENERATION = {
     "max_length": 128,
     "num_beams": 5,
     "num_candidates": 1,
+    # Texts per generate() call in paraphrases(); bounds GPU memory on large inputs.
+    "batch_size": 16,
     "early_stopping": True,
     "no_repeat_ngram_size": 2,
     # Set to True to sample with top_k/top_p/temperature below (beam-sampling when

@@ -31,6 +31,17 @@ print(result)
 }
 ```
 
+To score many pairs, use `estimate_batch`, which runs batched forward passes (pairs are still routed to the sentence or question model) and returns one dictionary per pair in input order:
+
+```python
+results = estimator.estimate_batch(
+    [(original, paraphrase), ("Thủ đô của Pháp là gì?", "Pháp có thủ đô là thành phố nào?")],
+    batch_size=32,
+)
+```
+
+When an estimator is used for `min_semantic` filtering during generation, all candidates of a batch are scored with a single `estimate_batch` call.
+
 For loading a single sequence classification model directly without sentence/question routing:
 
 ```python

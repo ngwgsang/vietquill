@@ -18,6 +18,22 @@ class SemanticEstimator(BaseEstimator):
         )
 
 
+    def estimate_batch(self, pairs):
+        """
+        Estimate semantic similarity scores for a list of (sentence1, sentence2) pairs.
+
+        Args:
+            pairs (list[tuple[str, str]]): Sentence pairs to score.
+
+        Returns:
+            list[dict]: One ``{"semantic_score": ...}`` dict per pair, in input order.
+        """
+        if not pairs:
+            return []
+        sentences1, sentences2 = zip(*pairs)
+        f1_scores = self.bertscore_metric.score_batch(list(sentences1), list(sentences2))
+        return [{"semantic_score": round(f1 * 100, 2)} for f1 in f1_scores]
+
     def estimate(self, sentence1, sentence2):
         """
         Estimate the semantic similarity score between two Vietnamese sentences.
@@ -31,9 +47,4 @@ class SemanticEstimator(BaseEstimator):
         Returns:
             dict: A dictionary containing the semantic score.
         """
-        f1_score = self.bertscore_metric.score(sentence1, sentence2)
-        semantic_score = round(f1_score * 100, 2)
-        
-        return {
-            "semantic_score": semantic_score,
-        }
+        return self.estimate_batch([(sentence1, sentence2)])[0]

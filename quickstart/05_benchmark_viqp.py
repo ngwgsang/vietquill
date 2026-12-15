@@ -24,7 +24,7 @@ bleu_ref, self_bleu, bertscore = BLEUMetric(), BLEUMetric(), BERTScoreMetric()
 for src, ref, pred in zip(sources, references, predictions):
     bleu_ref.update(ref, pred)
     self_bleu.update(src, pred)
-    bertscore.update(src, pred)
+bertscore.update_batch(sources, predictions)
 
 for src, ref, pred in list(zip(sources, references, predictions))[:5]:
     print(f"SRC : {src}\nREF : {ref}\nPRED: {pred}\n")

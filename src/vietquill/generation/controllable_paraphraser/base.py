@@ -137,44 +137,106 @@ class BaseParaphraseGenerator(ABC):
         return estimator, min_semantic
 
     @staticmethod
+    def _candidate_pool(text: str, candidates: List[str]) -> Tuple[List[str], bool]:
+        """
+        Strips and de-duplicates candidates, keeping generation order.
+
+        Returns (pool, is_final). Candidates equal to the source text are dropped; when
+        nothing else is left, the pool is the identity paraphrase (or empty) and
+        ``is_final`` is True, meaning it must be returned as-is without filtering.
+        """
+        unique = list(dict.fromkeys(c.strip() for c in candidates if c.strip()))
+        source = text.strip()
+        different = [c for c in unique if c != source]
+        if not different:
+            return unique[:1], True
+        return different, False
+
+    @staticmethod
+    def _semantic_scores(estimator: Any, pairs: List[Tuple[str, str]]) -> List[float]:
+        """
+        Scores (source, candidate) pairs with ``estimator``, using its ``estimate_batch``
+        method when available and falling back to one ``estimate`` call per pair.
+        """
+        if not pairs:
+            return []
+        estimate_batch = getattr(estimator, "estimate_batch", None)
+        if callable(estimate_batch):
+            results = estimate_batch(pairs)
+        else:
+            results = [estimator.estimate(source, cand) for source, cand in pairs]
+        return [r["semantic_score"] for r in results]
+
+    @classmethod
+    def _postprocess_batch(
+        cls,
+        texts: List[str],
+        candidate_lists: List[List[str]],
+        num_candidates: int,
+        estimator: Any = None,
+        min_semantic: Optional[float] = None,
+    ) -> List[List[str]]:
+        """
+        Post-processes the generated candidates of several texts at once.
+        Returns, per text, at most ``num_candidates`` unique paraphrases; the source text
+        itself is returned only when the model produced nothing else.
+
+        When both ``estimator`` and ``min_semantic`` are given, candidates whose estimated
+        ``semantic_score`` is below ``min_semantic`` are dropped; if none pass, the single
+        best-scoring candidate is returned. Candidates of all texts are scored together,
+        in a single ``estimate_batch`` call when the estimator supports it.
+        """
+        pools = [cls._candidate_pool(t, c) for t, c in zip(texts, candidate_lists)]
+
+        flat_scores = None
+        if estimator is not None and min_semantic is not None:
+            pairs = [
+                (text, cand)
+                for text, (pool, is_final) in zip(texts, pools)
+                if not is_final
+                for cand in pool
+            ]
+            flat_scores = iter(cls._semantic_scores(estimator, pairs))
+
+        results = []
+        for pool, is_final in pools:
+            if is_final:
+                results.append(pool)
+                continue
+            if flat_scores is not None:
+                scores = [next(flat_scores) for _ in pool]
+                passing = [c for c, s in zip(pool, scores) if s >= min_semantic]
+                if not passing:
+                    results.append([max(zip(pool, scores), key=lambda cs: cs[1])[0]])
+                    continue
+                pool = passing
+            results.append(pool[:num_candidates])
+
+        return results
+
+    @classmethod
     def _postprocess(
+        cls,
         text: str,
         candidates: List[str],
         num_candidates: int,
         estimator: Any = None,
         min_semantic: Optional[float] = None,
     ) -> List[str]:
-        """
-        Post-processes generated candidates to remove duplicates and handle identity mapping.
-        Returns at most ``num_candidates`` unique paraphrases; the source text itself is
-        returned only when the model produced nothing else.
+        """Single-text variant of :meth:`_postprocess_batch`."""
+        return cls._postprocess_batch(
+            [text], [candidates], num_candidates, estimator, min_semantic
+        )[0]
 
-        When both ``estimator`` and ``min_semantic`` are given, candidates whose estimated
-        ``semantic_score`` is below ``min_semantic`` are dropped; if none pass, the single
-        best-scoring candidate is returned.
-        """
-        # 1. Strip and drop empty / duplicate candidates, keeping generation order.
-        unique = list(dict.fromkeys(c.strip() for c in candidates if c.strip()))
-
-        if not unique:
-            return []
-
-        # 2. Prefer candidates that differ from the source text; fall back to the
-        #    identity paraphrase only when nothing else was generated.
-        source = text.strip()
-        different = [c for c in unique if c != source]
-        if not different:
-            return unique[:1]
-
-        # 3. Optionally drop candidates that lose too much meaning.
-        if estimator is not None and min_semantic is not None:
-            scores = [estimator.estimate(text, c)["semantic_score"] for c in different]
-            passing = [c for c, s in zip(different, scores) if s >= min_semantic]
-            if not passing:
-                return [max(zip(different, scores), key=lambda cs: cs[1])[0]]
-            different = passing
-
-        return different[:num_candidates]
+    @staticmethod
+    def _pop_batch_size(kwargs: Dict[str, Any]) -> int:
+        """Pops ``batch_size`` (texts per generate() call), defaulting to the config value."""
+        batch_size = kwargs.pop("batch_size", None)
+        if batch_size is None:
+            batch_size = get_config("generation.batch_size", GENERATION["batch_size"])
+        if batch_size < 1:
+            raise ValueError(f"batch_size must be >= 1, got {batch_size}")
+        return batch_size
 
     @abstractmethod
     def paraphrase(self, text: str, **kwargs) -> List[str]:

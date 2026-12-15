@@ -111,7 +111,8 @@ class AutoModelForParaphraseGeneration(BaseParaphraseGenerator):
         Args:
             texts: List of input texts to paraphrase.
             **kwargs: Generation parameters and control values (same as paraphrase method).
-                - batch_size (int, optional): Chunk size for batch processing.
+                - batch_size (int, optional): Texts per generate() call. Defaults to
+                  ``generation.batch_size`` in the config (16).
 
         Returns:
             List of lists of paraphrased strings.
@@ -122,7 +123,7 @@ class AutoModelForParaphraseGeneration(BaseParaphraseGenerator):
         control_prefix = kwargs.pop("control_prefix", True)
         sem_norm, syn_norm, lex_norm = self._resolve_controls(kwargs)
         estimator, min_semantic = self._pop_quality_filter(kwargs)
-        batch_size = kwargs.pop("batch_size", None)
+        batch_size = self._pop_batch_size(kwargs)
         gen_kwargs, max_length, num_candidates = self._prepare_gen_kwargs(kwargs)
         actual_num_return = gen_kwargs["num_return_sequences"]
 
@@ -134,11 +135,10 @@ class AutoModelForParaphraseGeneration(BaseParaphraseGenerator):
         ]
 
         results = []
-        step = batch_size or len(formatted_inputs)
 
-        for start_idx in range(0, len(formatted_inputs), step):
-            chunk_inputs = formatted_inputs[start_idx : start_idx + step]
-            chunk_orig = texts[start_idx : start_idx + step]
+        for start_idx in range(0, len(formatted_inputs), batch_size):
+            chunk_inputs = formatted_inputs[start_idx : start_idx + batch_size]
+            chunk_orig = texts[start_idx : start_idx + batch_size]
 
             encoding = self.tokenizer(
                 chunk_inputs,
@@ -159,14 +159,14 @@ class AutoModelForParaphraseGeneration(BaseParaphraseGenerator):
 
             decoded = self.tokenizer.batch_decode(outputs, skip_special_tokens=True)
 
-            for i, orig_text in enumerate(chunk_orig):
-                c_start = i * actual_num_return
-                c_end = c_start + actual_num_return
-                candidates = decoded[c_start:c_end]
-                results.append(
-                    self._postprocess(
-                        orig_text, candidates, num_candidates, estimator, min_semantic
-                    )
+            candidate_lists = [
+                decoded[i * actual_num_return : (i + 1) * actual_num_return]
+                for i in range(len(chunk_orig))
+            ]
+            results.extend(
+                self._postprocess_batch(
+                    chunk_orig, candidate_lists, num_candidates, estimator, min_semantic
                 )
+            )
 
         return results
