@@ -1166,6 +1166,7 @@
 </span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cands</span><span class="p">:</span>
 </span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  -&gt; </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
+<p><code>batch_size</code> is the number of texts per <code>generate()</code> call and defaults to <code>16</code> (<code>generation.batch_size</code> in the config), so large inputs are always processed in chunks. Each text expands into <code>num_beams</code> (at least <code>num_candidates + oversample</code>) sequences, so lower <code>batch_size</code> if you run out of GPU memory.</p>
 <hr />
 <h3 id="style-presets">Style Presets<a class="headerlink" href="#style-presets" title="Permanent link">&para;</a></h3>
 <p>Instead of manually tuning percentages, you can use <code>ParaphraseStyle</code>:</p>
