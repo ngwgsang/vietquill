@@ -227,3 +227,6 @@ test.py
 local
 
 .temp
+
+# Local dev notes / stories
+.dev/
