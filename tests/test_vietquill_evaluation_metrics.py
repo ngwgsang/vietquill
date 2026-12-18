@@ -1,3 +1,5 @@
+import pytest
+
 from vietquill.evaluation import (
     BERTScoreMetric,
     ParaScoreMetric,
@@ -53,6 +55,7 @@ def test_bleu_metric_vncorenlp():
     except ImportError as e:
         print(f"Skipping vncorenlp: {e}")
 
+@pytest.mark.network
 def test_bertscore_metric():
     print("Testing BERTScoreMetric...")
     try:
@@ -67,6 +70,7 @@ def test_bertscore_metric():
     except Exception as e:
         print(f"BERTScoreMetric failed: {e}")
 
+@pytest.mark.network
 def test_parascore_metric():
     print("Testing ParaScoreMetric...")
     try:
@@ -81,6 +85,7 @@ def test_parascore_metric():
     except Exception as e:
         print(f"ParaScoreMetric failed: {e}")
 
+@pytest.mark.network
 def test_ted_metric():
     print("Testing TEDMetric...")
     try:

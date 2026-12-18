@@ -74,6 +74,13 @@ Homepage = "https://github.com/ngwgsang/vietquill"
 Repository = "https://github.com/ngwgsang/vietquill"
 Issues = "https://github.com/ngwgsang/vietquill/issues"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "network: needs internet to download models or datasets (Hugging Face, Stanza); skip with -m 'not network'",
+]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 
