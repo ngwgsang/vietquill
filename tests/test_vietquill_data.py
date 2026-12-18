@@ -1,6 +1,11 @@
 from vietquill.data import ViQPDataset, ViSPDataset
 from logging import getLogger
 
+import pytest
+
+# Downloads models or datasets from Hugging Face.
+pytestmark = pytest.mark.network
+
 logger = getLogger(__name__)
 
 def test_load_viqp():

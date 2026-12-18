@@ -4,6 +4,11 @@ from vietquill import (
     ParaphraseStyle,
 )
 
+import pytest
+
+# Downloads models or datasets from Hugging Face.
+pytestmark = pytest.mark.network
+
 
 def test_auto_model_for_paraphrase_generation():
     print("\n--- Testing AutoModelForParaphraseGeneration ---")
