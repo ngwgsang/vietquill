@@ -37,7 +37,8 @@ dependencies = [
     "datasets>=3.0.0",
     "huggingface_hub>=0.30.0",
     "pydantic",
-    "torch",
+    # torch 2.16 cannot load the legacy-format checkpoints of PhoBERT and Stanza's Vietnamese models
+    "torch<2.16",
     "transformers>=4.51.3",
     "bert-score",
     "stanza",
