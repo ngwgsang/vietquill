@@ -1,8 +1,8 @@
 # VietQuill
 
 <p align="center">
-  <img class="light-only" src="assets/logo/vietquill-light.png" alt="VietQuill Logo" width="180">
-  <img class="dark-only" src="assets/logo/vietquill-dark.png" alt="VietQuill Logo" width="180">
+  <img class="light-only" src="assets/logo/vietquill-stacked-light.svg" alt="VietQuill Logo" width="240">
+  <img class="dark-only" src="assets/logo/vietquill-stacked-dark.svg" alt="VietQuill Logo" width="240">
 </p>
 
 <p align="center">

@@ -15,3 +15,16 @@
   display: inline-block !important;
 }
 
+/* Brand colors, matching the logo */
+:root {
+  --md-primary-fg-color: #C8202A;
+  --md-primary-fg-color--light: #D9474F;
+  --md-primary-fg-color--dark: #A3161F;
+  --md-accent-fg-color: #E0313B;
+}
+
+/* Brighter links on the dark scheme for contrast */
+[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #F0646A;
+  --md-accent-fg-color: #F0646A;
+}
