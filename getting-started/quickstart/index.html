@@ -602,17 +602,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#6-estimating-quality-with-a-neural-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Estimating Quality with a Neural Model
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1021,17 +1010,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#6-estimating-quality-with-a-neural-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Estimating Quality with a Neural Model
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1055,7 +1033,7 @@
 <h1 id="quickstart">Quickstart<a class="headerlink" href="#quickstart" title="Permanent link">&para;</a></h1>
 <p>Get started with VietQuill in less than 5 minutes!</p>
 <h3 id="1-single-sentence-paraphrasing">1. Single Sentence Paraphrasing<a class="headerlink" href="#1-single-sentence-paraphrasing" title="Permanent link">&para;</a></h3>
-<p>The primary interface for paraphrase generation is <code>AutoModelForParaphraseGeneration</code>. By default it loads <a href="../generation/#the-chimera-checkpoint">Chimera</a>, one model for both sentences and questions.</p>
+<p>The primary interface for paraphrase generation is <code>AutoModelForParaphraseGeneration</code>. By default it loads <a href="../generation/#the-vietquill-base-checkpoint">VietQuill Base</a>, one model for both sentences and questions.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForParaphraseGeneration</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Initializes model and downloads weights from Hugging Face if not cached</span>
@@ -1116,20 +1094,6 @@
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">([</span><span class="n">source</span><span class="p">],</span> <span class="p">[</span><span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="n">dimensions</span><span class="o">=</span><span class="p">(</span><span class="s2">"lexical"</span><span class="p">,</span> <span class="s2">"syntactic"</span><span class="p">)))</span>
 </span></code></pre></div>
 <p>The <code>semantic</code> dimension also needs Java and an extra package, see <a href="../installation/#word-segmentation-for-semantic-scores">Installation</a>.</p>
-<h3 id="6-estimating-quality-with-a-neural-model">6. Estimating Quality with a Neural Model<a class="headerlink" href="#6-estimating-quality-with-a-neural-model" title="Permanent link">&para;</a></h3>
-<p>A neural estimator predicts all three scores in one pass, on its own scale. Use the <code>sentence</code> model for statements and the <code>question</code> model for questions:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForQualityEstimation</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">AutoModelForQualityEstimation</span><span class="p">(</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="s2">"ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">original</span> <span class="o">=</span> <span class="s2">"Hôm nay trời đẹp quá, mình muốn đi dạo công viên."</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">paraphrase</span> <span class="o">=</span> <span class="s2">"Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">scores</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">paraphrase</span><span class="p">)</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
-</span></code></pre></div>
 
 
 

@@ -604,17 +604,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#neural-quality-estimation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Neural Quality Estimation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#metric-based-quality-estimation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1001,17 +990,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#neural-quality-estimation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Neural Quality Estimation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#metric-based-quality-estimation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1121,32 +1099,10 @@
 
 
 <h1 id="paraphrase-evaluation">Paraphrase Evaluation<a class="headerlink" href="#paraphrase-evaluation" title="Permanent link">&para;</a></h1>
-<p>VietQuill provides a comprehensive suite of evaluation tools, ranging from fast rule-based estimators to state-of-the-art neural quality models and academic NLP metrics.</p>
-<hr />
-<h3 id="neural-quality-estimation">Neural Quality Estimation<a class="headerlink" href="#neural-quality-estimation" title="Permanent link">&para;</a></h3>
-<p><code>AutoModelForQualityEstimation</code> loads a sequence classification model that predicts all three scores in one pass. Use the <code>sentence</code> model for statements and the <code>question</code> model for questions:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForQualityEstimation</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">AutoModelForQualityEstimation</span><span class="p">(</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="s2">"ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">original</span> <span class="o">=</span> <span class="s2">"Hôm nay trời đẹp quá, mình muốn đi dạo công viên."</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">paraphrase</span> <span class="o">=</span> <span class="s2">"Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">scores</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">paraphrase</span><span class="p">)</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>  <span class="c1"># lexical_score, syntactic_score and semantic_score, each from 0 to 100</span>
-</span></code></pre></div>
-<p>To score many pairs, use <code>estimate_batch</code>, which runs batched forward passes and returns one dictionary per pair in input order:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">results</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate_batch</span><span class="p">(</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="p">[(</span><span class="n">original</span><span class="p">,</span> <span class="n">paraphrase</span><span class="p">),</span> <span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="s2">"Hôm nay trời đẹp, tôi muốn đi dạo công viên."</span><span class="p">)],</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">)</span>
-</span></code></pre></div>
-<p>When an estimator is used for <code>min_semantic</code> filtering during generation, all candidates of a batch are scored with a single <code>estimate_batch</code> call.</p>
+<p>VietQuill provides a comprehensive suite of evaluation tools, from quality scores on the scale of the generation controls to academic NLP metrics.</p>
 <hr />
 <h3 id="metric-based-quality-estimation">Metric-Based Quality Estimation<a class="headerlink" href="#metric-based-quality-estimation" title="Permanent link">&para;</a></h3>
-<p><code>MetricQualityEstimator</code> measures the same three dimensions with the metrics that label the Chimera training data, so its scores can be compared directly with the control values you request:</p>
+<p><code>MetricQualityEstimator</code> scores a paraphrase on three dimensions with the metrics that label the training data of VietQuill Base. Its scores can be compared directly with the control values you request:</p>
 <table>
 <thead>
 <tr>
@@ -1169,42 +1125,44 @@
 </tr>
 </tbody>
 </table>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricQualityEstimator</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">MetricQualityEstimator</span><span class="p">()</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">scores</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate_batch</span><span class="p">([(</span><span class="n">original</span><span class="p">,</span> <span class="n">paraphrase</span><span class="p">)])</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Only the dimensions you need; each metric is loaded on first use</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">fast</span> <span class="o">=</span> <span class="n">MetricQualityEstimator</span><span class="p">(</span><span class="n">dimensions</span><span class="o">=</span><span class="p">(</span><span class="s2">"lexical"</span><span class="p">,))</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricQualityEstimator</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">original</span> <span class="o">=</span> <span class="s2">"Hôm nay trời đẹp quá, mình muốn đi dạo công viên."</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">paraphrase</span> <span class="o">=</span> <span class="s2">"Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">MetricQualityEstimator</span><span class="p">()</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">scores</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate_batch</span><span class="p">([(</span><span class="n">original</span><span class="p">,</span> <span class="n">paraphrase</span><span class="p">)])</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Only the dimensions you need; each metric is loaded on first use</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">fast</span> <span class="o">=</span> <span class="n">MetricQualityEstimator</span><span class="p">(</span><span class="n">dimensions</span><span class="o">=</span><span class="p">(</span><span class="s2">"lexical"</span><span class="p">,))</span>
 </span></code></pre></div>
 <p>See <a href="../installation/#word-segmentation-for-semantic-scores">Installation</a> for the requirements of the semantic and syntactic scores. Pass <code>word_segmenter=None</code> to skip segmentation; semantic scores are then on a different, generally lower scale.</p>
-<p>The neural estimators above were trained on other labels. Do not compare their scores with these, or with Chimera control values.</p>
 <hr />
 <h3 id="individual-estimators">Individual Estimators<a class="headerlink" href="#individual-estimators" title="Permanent link">&para;</a></h3>
 <p>VietQuill includes modular estimators for specific evaluation dimensions:</p>
 <h4 id="1-lexical-estimator">1. Lexical Estimator<a class="headerlink" href="#1-lexical-estimator" title="Permanent link">&para;</a></h4>
 <p>Measures word overlap (Jaccard similarity) between texts.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">LexicalEstimator</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">LexicalEstimator</span><span class="p">()</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"Hôm nay trời đẹp quá."</span><span class="p">,</span> <span class="s2">"Hôm nay trời đẹp ghê."</span><span class="p">)</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="c1"># {'lexical_score': 66.67}</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">LexicalEstimator</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">LexicalEstimator</span><span class="p">()</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"Hôm nay trời đẹp quá."</span><span class="p">,</span> <span class="s2">"Hôm nay trời đẹp ghê."</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="c1"># {'lexical_score': 66.67}</span>
 </span></code></pre></div>
 <h4 id="2-syntactic-estimator">2. Syntactic Estimator<a class="headerlink" href="#2-syntactic-estimator" title="Permanent link">&para;</a></h4>
 <p>Parses constituency trees (using Stanza) and compares them by tree edit distance (TED).</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyntacticEstimator</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">SyntacticEstimator</span><span class="p">()</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"Mẹ nấu cơm rất ngon."</span><span class="p">,</span> <span class="s2">"Cơm do mẹ nấu rất ngon."</span><span class="p">)</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyntacticEstimator</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">SyntacticEstimator</span><span class="p">()</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"Mẹ nấu cơm rất ngon."</span><span class="p">,</span> <span class="s2">"Cơm do mẹ nấu rất ngon."</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="3-semantic-estimator">3. Semantic Estimator<a class="headerlink" href="#3-semantic-estimator" title="Permanent link">&para;</a></h4>
 <p>Scores meaning preservation with BERTScore over PhoBERT embeddings.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">SemanticEstimator</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">SemanticEstimator</span><span class="p">()</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"Hà Nội là thủ đô của Việt Nam."</span><span class="p">,</span> <span class="s2">"Thủ đô của Việt Nam là Hà Nội."</span><span class="p">)</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">SemanticEstimator</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">SemanticEstimator</span><span class="p">()</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"Hà Nội là thủ đô của Việt Nam."</span><span class="p">,</span> <span class="s2">"Thủ đô của Việt Nam là Hà Nội."</span><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
 <h3 id="nlp-benchmark-metrics">NLP Benchmark Metrics<a class="headerlink" href="#nlp-benchmark-metrics" title="Permanent link">&para;</a></h3>
@@ -1246,27 +1204,27 @@
 </tbody>
 </table>
 <h4 id="example-running-benchmark-metrics">Example: Running Benchmark Metrics<a class="headerlink" href="#example-running-benchmark-metrics" title="Permanent link">&para;</a></h4>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">BLEUMetric</span><span class="p">,</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">BERTScoreMetric</span><span class="p">,</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">JaccardMetric</span><span class="p">,</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">TEDMetric</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">)</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">original</span> <span class="o">=</span> <span class="s2">"Trí tuệ nhân tạo đang thay đổi thế giới một cách nhanh chóng."</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">paraphrase</span> <span class="o">=</span> <span class="s2">"AI đang làm thay đổi thế giới với tốc độ rất nhanh."</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># BLEU Score</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">bleu</span> <span class="o">=</span> <span class="n">BLEUMetric</span><span class="p">()</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BLEU: </span><span class="si">{</span><span class="n">bleu</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">paraphrase</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Jaccard Similarity</span>
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">jaccard</span> <span class="o">=</span> <span class="n">JaccardMetric</span><span class="p">()</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Jaccard: </span><span class="si">{</span><span class="n">jaccard</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">paraphrase</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># BERTScore</span>
-</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="n">bertscore</span> <span class="o">=</span> <span class="n">BERTScoreMetric</span><span class="p">()</span>
-</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BERTScore: </span><span class="si">{</span><span class="n">bertscore</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">paraphrase</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">BLEUMetric</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">BERTScoreMetric</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">JaccardMetric</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">TEDMetric</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">original</span> <span class="o">=</span> <span class="s2">"Trí tuệ nhân tạo đang thay đổi thế giới một cách nhanh chóng."</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">paraphrase</span> <span class="o">=</span> <span class="s2">"AI đang làm thay đổi thế giới với tốc độ rất nhanh."</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># BLEU Score</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">bleu</span> <span class="o">=</span> <span class="n">BLEUMetric</span><span class="p">()</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BLEU: </span><span class="si">{</span><span class="n">bleu</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">paraphrase</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Jaccard Similarity</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">jaccard</span> <span class="o">=</span> <span class="n">JaccardMetric</span><span class="p">()</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Jaccard: </span><span class="si">{</span><span class="n">jaccard</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">paraphrase</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># BERTScore</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">bertscore</span> <span class="o">=</span> <span class="n">BERTScoreMetric</span><span class="p">()</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BERTScore: </span><span class="si">{</span><span class="n">bertscore</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">paraphrase</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
 
 

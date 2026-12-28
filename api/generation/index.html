@@ -1262,10 +1262,10 @@
 
 
         <p>Paraphrase generator using a single model for every input.</p>
-<p>The control format follows the checkpoint. Joint checkpoints (Chimera, the default) ship a
-<code>vietquill_control.json</code>: one model handles questions and sentences through a type
-token, and control values are on the scale of the actual metrics. Checkpoints without that
-file (Tsubaki, Ume) use the plain <code>SEM_ SYN_ LEX_</code> prefix.</p>
+<p>The default checkpoint, VietQuill Base, is a joint model: it handles questions and
+sentences through a type token, and its control values are on the scale of the actual
+metrics. Joint checkpoints are recognized by their <code>vietquill_control.json</code>; without that
+file, the plain <code>SEM_ SYN_ LEX_</code> prefix is used.</p>
 
         <p>Initializes the Paraphrase Generator using a single model.</p>
 
