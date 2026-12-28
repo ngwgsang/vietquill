@@ -3,38 +3,16 @@
 </p>
 <h3 align="center">A Toolkit for Quality-Controlled Vietnamese Paraphrase Generation & Evaluation</h3>
 <p align="center">
-  <a href="https://ngwgsang.github.io/vietquill/">
-    <img src="https://img.shields.io/badge/Tài_liệu-VietQuill-D91F26?style=for-the-badge&logo=materialformkdocs&logoColor=white" alt="Tài liệu VietQuill">
-  </a>
-</p>
-
-
-<p align="center">
-  <a href="https://pypi.org/project/vietquill/">
-    <img src="https://img.shields.io/pypi/v/vietquill?color=B7181F" alt="PyPI">
-  </a>
-  <a href="https://pypi.org/project/vietquill/">
-    <img src="https://img.shields.io/pypi/pyversions/vietquill?color=B7181F" alt="Python">
-  </a>
-  <a href="https://pepy.tech/project/vietquill">
-    <img src="https://img.shields.io/pypi/dm/vietquill?color=B7181F" alt="Downloads">
-  </a>
-  <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/ngwgsang/vietquill?color=B7181F" alt="License">
-  </a>
-  <img src="https://img.shields.io/badge/Language-Vietnamese-B7181F" alt="Ngôn ngữ">
-  <img src="https://img.shields.io/badge/Task-Paraphrase%20Generation-B7181F" alt="Tác vụ">
-  <a href="https://huggingface.co/collections/ngwgsang/vietquill">
-    <img src="https://img.shields.io/badge/🤗-Models-B7181F" alt="Models">
-  </a>
-  <a href="https://ieeexplore.ieee.org/document/11685721">
-    <img src="https://img.shields.io/badge/IEEE%20Xplore-Paper-B7181F?logo=IEEE&logoColor=white" alt="IEEE Xplore">
-  </a>
-  <img src="https://img.shields.io/github/stars/ngwgsang/vietquill?color=B7181F" alt="GitHub Stars">
+  <a href="https://pypi.org/project/vietquill/"><img src="https://img.shields.io/pypi/v/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="PyPI"></a>
+  <a href="https://pypi.org/project/vietquill/"><img src="https://img.shields.io/pypi/pyversions/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="Python"></a>
+  <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ngwgsang/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="License"></a>
+  <a href="https://huggingface.co/collections/ngwgsang/vietquill"><img src="https://img.shields.io/badge/Models-Hugging%20Face-C8202A?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=huggingface&logoColor=white" alt="Models"></a>
+  <a href="https://ieeexplore.ieee.org/document/11685721"><img src="https://img.shields.io/badge/Paper-IEEE%20Xplore-C8202A?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=ieee&logoColor=white" alt="Paper"></a>
+  <a href="https://github.com/ngwgsang/vietquill"><img src="https://img.shields.io/github/stars/ngwgsang/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=github&logoColor=white" alt="GitHub Stars"></a>
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> | <b>Tiếng Việt</b> | <a href="README_zh.md">简体中文</a> | <a href="README_ja.md">日本語</a> | <a href="README_fr.md">Français</a>
+  <a href="https://ngwgsang.github.io/vietquill/"><b>Tài liệu</b></a> | <a href="../README.md">English</a> | <b>Tiếng Việt</b> | <a href="README_zh.md">简体中文</a> | <a href="README_ja.md">日本語</a> | <a href="README_fr.md">Français</a>
 </p>
 
 
@@ -63,34 +41,34 @@ pip install vietquill
 
 ### Sinh câu đồng nghĩa (Paraphrase Generate)
 
-Sử dụng `EnsembleModelForParaphraseGeneration` để điều khiển chi tiết các thuộc tính từ vựng (lexical), ngữ nghĩa (semantic) và cú pháp (syntactic).
+Sử dụng `AutoModelForParaphraseGeneration` để điều khiển chi tiết các thuộc tính từ vựng (lexical), ngữ nghĩa (semantic) và cú pháp (syntactic).
+
+Mặc định, lớp này tải **Chimera**, một mô hình dùng chung cho cả câu trần thuật và câu hỏi. Thuộc tính nào bạn không truyền thì không bị ràng buộc.
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 result = model.paraphrase("Hôm nay trời đẹp quá, mình muốn đi dạo công viên.")
 print(result)
-# >>> ['Hôm nay trời đẹp, tôi muốn đi dạo công viên.']
 ```
 
 Tạo nhiều câu đồng nghĩa ứng viên bằng cách sử dụng tham số `num_candidates`.
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 result = model.paraphrase("Thủ đô của nước Pháp là thành phố nào?", num_candidates=3)
 print(result)
-# >>> ['Nước Pháp có thủ đô là thành phố nào?', 'Nước Pháp có thủ đô là thành phố tên gì?', 'Nước Pháp có thủ đô là thành phố tên là gì?']
 ```
 
 Nếu bạn có nhiều câu và muốn tận dụng sức mạnh tăng tốc của GPU, bạn nên dùng `paraphrases` để sinh câu theo lô (batch):
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentences = [
     "Hôm nay trời đẹp quá, mình muốn đi dạo công viên.",
     "Thủ đô của nước Pháp là thành phố nào?",
@@ -100,45 +78,40 @@ sentences = [
 # Sinh câu đồng nghĩa theo lô
 results = model.paraphrases(sentences)
 print(results)
-# >>> [['Hôm nay trời đẹp, tôi muốn đi dạo công viên.'], ['Nước Pháp có thủ đô là thành phố nào?']]
 ```
 
 Sử dụng `lexical`, `syntactic`, `semantic` để tinh chỉnh chất lượng và tính đa dạng của câu đồng nghĩa.
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentence = "Tôi rất thích ăn phở vào buổi sáng và uống một cốc cà phê nóng."
 
 # Sinh câu với các mức kiểm soát cụ thể
 paraphrase = model.paraphrase(sentence, lexical=90, syntactic=70, semantic=70, num_candidates=2)
 print(paraphrase)
-# >>> ['Bữa sáng tôi ăn phở, uống một cốc cà phê nóng.', 'Bữa sáng tôi ăn phở và một cốc cà phê nóng.']
 ```
 
 Ngoài ra, bạn có thể sử dụng các thiết lập phong cách định sẵn (style presets) thông qua enum `ParaphraseStyle` (hoặc truyền tên phong cách dưới dạng chuỗi):
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration, ParaphraseStyle
+from vietquill import AutoModelForParaphraseGeneration, ParaphraseStyle
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentence = "Mỗi ngày, có bao nhiêu người Việt Nam sử dụng mạng xã hội?"
 
 # Sinh câu với CONSERVATIVE (Bảo toàn)
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.CONSERVATIVE)
 print(paraphrase)
-# >>> ['Mỗi ngày có bao nhiêu người Việt Nam sử dụng mạng xã hội?']
 
 # Sinh câu với BALANCED (Cân bằng)
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.BALANCED)
 print(paraphrase)
-# >>> ['Số lượng người Việt Nam sử dụng mạng xã hội mỗi ngày là bao nhiêu?']
 
 # Sinh câu với DIVERSE (Đa dạng)
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.DIVERSE)
 print(paraphrase)
-# >>> ['Có bao nhiêu người Việt Nam sử dụng mạng xã hội mỗi ngày?']
 ```
 
 ### Đánh giá câu đồng nghĩa (Paraphrase Evaluate)
@@ -166,37 +139,40 @@ print(result)
 ```
 
 ```python
-from vietquill import EnsembleModelForParaphraseQualityEstimation
+from vietquill import AutoModelForQualityEstimation
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-estimator = EnsembleModelForParaphraseQualityEstimation()
+estimator = AutoModelForQualityEstimation(
+    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
+)
 result = estimator.estimate(original, paraphrase)
 print(result)
-# >>> {'lexical_score': 24.48, 'syntactic_score': 78.26, 'semantic_score': 64.2}
 ```
 
 ## Danh sách mô hình (Model list)
 
-VietQuill hỗ trợ hai loại bộ tải mô hình (model loaders):
-
-- **`EnsembleModel`**: Tải nhiều checkpoint với khả năng tự động định tuyến giữa các mô hình `sentence` (câu trần thuật) và `question` (câu hỏi).
-- **`AutoModel`**: Tải một checkpoint duy nhất trực tiếp từ thư mục gốc của repository mà không cần định tuyến.
+Mỗi checkpoint là một mô hình duy nhất: tải mô hình sinh câu bằng `AutoModelForParaphraseGeneration` và mô hình ước lượng chất lượng bằng `AutoModelForQualityEstimation`. Nếu không truyền tham số, mô hình sinh câu mặc định là Chimera.
 
 ### Official Checkpoints
 
-Các checkpoint chính thức trên [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) được chia thành hai dòng mô hình dựa trên dữ liệu huấn luyện:
+Các checkpoint chính thức trên [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) được chia thành ba dòng mô hình dựa trên dữ liệu huấn luyện:
+
+#### Dòng Chimera (mặc định)
+**Một mô hình chung** cho cả câu trần thuật và câu hỏi, huấn luyện trên dữ liệu tổng hợp cùng các cặp ViQPC. Giá trị điều khiển cùng thang với độ đo thật (Jaccard trên từ, độ tương đồng cây thành phần, BERTScore với PhoBERT):
+
+| Model | Class | Size |
+| :--- | :--- | :--- |
+| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | `AutoModelForParaphraseGeneration` | 904 MB |
 
 #### Dòng Tsubaki (Tsubaki Series)
 Được huấn luyện trên các bộ dữ liệu nghiên cứu công khai (**ViSP** cho câu trần thuật, **ViQP** cho câu hỏi). Lý tưởng cho việc viết lại câu thông thường, nghiên cứu và benchmark:
 
 | Model | Class | Size |
 | :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-tsubaki) | `EnsembleModelForParaphraseGeneration` | 4.19 GB* |
 | [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
 | [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-velectra-estimator-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-tsubaki) | `EnsembleModelForParaphraseQualityEstimation` | 1.64 GB* |
 | [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
 | [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
 
@@ -205,11 +181,9 @@ Các checkpoint chính thức trên [Hugging Face](https://huggingface.co/collec
 
 | Model | Class | Size |
 | :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-ume) | `EnsembleModelForParaphraseGeneration` | 4.19 GB* |
 | [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
 | [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
 
-\* *Mỗi repository ensemble chính thức trên Hub đóng gói cả hai thư mục con **sentence** và **question** trong cùng một gói.*
 > **Ghi chú:** Để biết thêm thông tin chi tiết về từng mô hình, vui lòng tham khảo [Mô hình & Checkpoint](https://ngwgsang.github.io/vietquill/models/).
 
 ## One More Thing...

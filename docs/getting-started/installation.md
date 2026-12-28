@@ -23,6 +23,22 @@ cd vietquill
 pip install -e .
 ```
 
+### Word Segmentation for Semantic Scores
+
+`model.score(...)` and `MetricQualityEstimator` compute semantic scores on text segmented by VnCoreNLP, as in the Chimera training labels. This needs Java and an optional dependency:
+
+```bash
+pip install "vietquill[vncorenlp]"
+```
+
+Syntactic scores depend on the parser version. To match the Chimera labels exactly, use the same Stanza release:
+
+```bash
+pip install stanza==1.14.0
+```
+
+Generating paraphrases needs neither of these.
+
 ### Installing Optional Documentation Dependencies
 
 If you wish to build or preview this documentation locally:

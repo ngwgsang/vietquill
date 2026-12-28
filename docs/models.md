@@ -6,49 +6,68 @@ VietQuill provides officially trained checkpoints published on the Hugging Face 
 
 ### Official Model Hub Collection
 
-VietQuill models are divided into two series based on training data characteristics:
+VietQuill models are divided into three series based on training data characteristics:
 
-#### 1. Tsubaki Series
+#### 1. Chimera Series (default)
+**Chimera** is one joint model for both sentences and questions, trained on the synthesized data plus ViQPC pairs. `AutoModelForParaphraseGeneration` loads it by default:
+
+| Model | Class | Size |
+| :--- | :--- | :--- |
+| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | [`AutoModelForParaphraseGeneration`](api/generation.md) | 904 MB |
+
+See [The Chimera Checkpoint](getting-started/generation.md#the-chimera-checkpoint) for its controls and limits.
+
+#### 2. Tsubaki Series
 The **Tsubaki** series models are trained on public research datasets (**ViSP** for sentences and **ViQP** for questions). Ideal for standard sentence rewriting, research benchmarks, and question variations:
 
 | Model | Class | Size |
 | :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-tsubaki) | [`EnsembleModelForParaphraseGeneration`](api/generation.md) | 4.19 GB* |
-| [`ngwgsang/vietquill-velectra-estimator-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-tsubaki) | [`EnsembleModelForParaphraseQualityEstimation`](api/evaluation.md) | 1.64 GB* |
 | [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | [`AutoModelForParaphraseGeneration`](api/generation.md) | 2.09 GB |
 | [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | [`AutoModelForParaphraseGeneration`](api/generation.md) | 2.09 GB |
 
-\* *The ensemble Hub repository bundles both **sentence** and **question** subfolders.*
-
-#### 2. Ume Series
+#### 3. Ume Series
 The **Ume** series models are trained on **100K synthesized data** comprising longer, more structurally complex, and diverse sentence pairs (sentences: [`ngwgsang/vietquill-qcpg-100k-synthesis-sentence`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence), questions: [`ngwgsang/vietquill-qcpg-100k-synthesis-question`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question)):
 
 | Model | Class | Size |
 | :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-ume) | [`EnsembleModelForParaphraseGeneration`](api/generation.md) | 4.19 GB* |
 | [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | [`AutoModelForParaphraseGeneration`](api/generation.md) | 2.09 GB |
 | [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | [`AutoModelForParaphraseGeneration`](api/generation.md) | 2.09 GB |
-
-\* *The ensemble Hub repository bundles both **sentence** and **question** subfolders.*
 
 ---
 
 ### Model Architecture Details
 
-#### 1. Paraphrase Generator (ViT5)
-Both **Tsubaki** ([`vietquill-vit5-base-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-tsubaki)) and **Ume** ([`vietquill-vit5-base-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-ume)) share the exact same ViT5 architecture, input representation, and subfolder layout, differing only in the training data:
+#### 1. Joint Paraphrase Generator (Chimera)
+
+- **Base Architecture**: ViT5-base, a single checkpoint without subfolders.
+- **Training Data**: 200K sampled pairs, 100K questions and 100K sentences.
+- **Labels**: Measured directly with word Jaccard (LEX), constituency-tree similarity (SYN) and PhoBERT BERTScore (SEM), not predicted by a quality model.
+- **Control Schema**: `vietquill_control.json` in the repository, read automatically.
+- **Input Representation**:
+  ```text
+  T_QUES|T_SENT SEM_<5..95|NA> SYN_<5..95|NA> LEX_<5..95|NA> : <Input Text>
+  ```
+  `NA` means no request for that axis, and `LEX` is relative to the overlap that is normal at the requested `SEM`.
+
+#### 2. Sentence and Question Generators (Tsubaki, Ume)
+**Tsubaki** and **Ume** share the same ViT5 architecture and input representation and differ only in training data. Each series has one checkpoint for sentences and one for questions, so pick the one that matches your text:
 
 - **Base Architecture**: ViT5 (Vietnamese T5 pre-trained on large-scale Vietnamese corpus).
-- **Subfolder Structure**:
-    - `sentence/`: Fine-tuned for sentence rewriting (Tsubaki: ViSP dataset; Ume: [`vietquill-qcpg-100k-synthesis-sentence`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence) with longer, more complex sentences).
-    - `question/`: Fine-tuned for question rewriting (Tsubaki: ViQP dataset; Ume: [`vietquill-qcpg-100k-synthesis-question`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question)).
+- **Tsubaki**: ViSP for sentences, ViQP for questions.
+- **Ume**: the 100K synthesis datasets listed above, with longer, more complex sentences.
 - **Input Representation**:
   ```text
   SEM_<0..100> SYN_<0..100> LEX_<0..100> : <Input Text>
   ```
 
-#### 2. Paraphrase Quality Estimator (vELECTRA)
-- **Model**: [`vietquill-velectra-estimator-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-tsubaki)
+#### 3. Paraphrase Quality Estimator (vELECTRA)
+- **Models**: one for sentences and one for questions, loaded with [`AutoModelForQualityEstimation`](api/evaluation.md):
+
+    | Model | Size |
+    | :--- | :--- |
+    | [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | 845 MB |
+    | [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | 845 MB |
+
 - **Base Architecture**: vELECTRA-base.
 - **Output Heads**: Regression heads predicting:
     1. `lexical_score`: Measures token substitution / diversity.

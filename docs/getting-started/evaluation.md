@@ -6,51 +6,58 @@ VietQuill provides a comprehensive suite of evaluation tools, ranging from fast 
 
 ### Neural Quality Estimation
 
-VietQuill offers two classes for neural quality estimation:
-- **`EnsembleModelForParaphraseQualityEstimation`**: Ensemble estimator leveraging specialized sub-models for declarative sentences and questions (default: `ngwgsang/vietquill-velectra-estimator-tsubaki`).
-- **`AutoModelForQualityEstimation`**: Loads a single sequence classification model directly without sentence/question routing.
+`AutoModelForQualityEstimation` loads a sequence classification model that predicts all three scores in one pass. Use the `sentence` model for statements and the `question` model for questions:
 
 ```python
-from vietquill import EnsembleModelForParaphraseQualityEstimation
+from vietquill import AutoModelForQualityEstimation
 
-estimator = EnsembleModelForParaphraseQualityEstimation()
+estimator = AutoModelForQualityEstimation(
+    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
+)
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-result = estimator.estimate(original, paraphrase)
-print(result)
+scores = estimator.estimate(original, paraphrase)
+print(scores)  # lexical_score, syntactic_score and semantic_score, each from 0 to 100
 ```
 
-**Example Output:**
-```python
-{
-    'lexical_score': 24.48,     # Low lexical overlap -> High diversity
-    'syntactic_score': 78.26,   # Moderate syntactic divergence
-    'semantic_score': 64.2      # Semantic fidelity
-}
-```
-
-To score many pairs, use `estimate_batch`, which runs batched forward passes (pairs are still routed to the sentence or question model) and returns one dictionary per pair in input order:
+To score many pairs, use `estimate_batch`, which runs batched forward passes and returns one dictionary per pair in input order:
 
 ```python
 results = estimator.estimate_batch(
-    [(original, paraphrase), ("Thủ đô của Pháp là gì?", "Pháp có thủ đô là thành phố nào?")],
+    [(original, paraphrase), (original, "Hôm nay trời đẹp, tôi muốn đi dạo công viên.")],
     batch_size=32,
 )
 ```
 
 When an estimator is used for `min_semantic` filtering during generation, all candidates of a batch are scored with a single `estimate_batch` call.
 
-For loading a single sequence classification model directly without sentence/question routing:
+---
+
+### Metric-Based Quality Estimation
+
+`MetricQualityEstimator` measures the same three dimensions with the metrics that label the Chimera training data, so its scores can be compared directly with the control values you request:
+
+| Score | Metric |
+| :--- | :--- |
+| `lexical_score` | Jaccard similarity over lowercased, whitespace-separated words |
+| `syntactic_score` | Tree edit similarity of Stanza constituency trees, cut at depth 3 |
+| `semantic_score` | BERTScore F1 with `vinai/phobert-base`, after VnCoreNLP word segmentation |
 
 ```python
-from vietquill import AutoModelForQualityEstimation
+from vietquill import MetricQualityEstimator
 
-single_estimator = AutoModelForQualityEstimation("your-username/your-estimator-model")
-scores = single_estimator.estimate(original, paraphrase)
-print(scores)
+estimator = MetricQualityEstimator()
+scores = estimator.estimate_batch([(original, paraphrase)])
+
+# Only the dimensions you need; each metric is loaded on first use
+fast = MetricQualityEstimator(dimensions=("lexical",))
 ```
+
+See [Installation](installation.md#word-segmentation-for-semantic-scores) for the requirements of the semantic and syntactic scores. Pass `word_segmenter=None` to skip segmentation; semantic scores are then on a different, generally lower scale.
+
+The neural estimators above were trained on other labels. Do not compare their scores with these, or with Chimera control values.
 
 ---
 
@@ -59,7 +66,7 @@ print(scores)
 VietQuill includes modular estimators for specific evaluation dimensions:
 
 #### 1. Lexical Estimator
-Measures n-gram overlap and token replacement rates between texts.
+Measures word overlap (Jaccard similarity) between texts.
 
 ```python
 from vietquill.evaluation import LexicalEstimator
@@ -70,7 +77,7 @@ print(result) # {'lexical_score': 66.67}
 ```
 
 #### 2. Syntactic Estimator
-Parses dependency trees (using Stanza) and computes tree structure edit distances (TED).
+Parses constituency trees (using Stanza) and compares them by tree edit distance (TED).
 
 ```python
 from vietquill.evaluation import SyntacticEstimator
@@ -81,7 +88,7 @@ print(result)
 ```
 
 #### 3. Semantic Estimator
-Uses neural sentence embeddings / cross-encoder architectures to score meaning equivalence.
+Scores meaning preservation with BERTScore over PhoBERT embeddings.
 
 ```python
 from vietquill.evaluation import SemanticEstimator

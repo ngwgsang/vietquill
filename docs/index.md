@@ -10,26 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/vietquill/">
-    <img src="https://img.shields.io/pypi/v/vietquill?color=B7181F" alt="PyPI">
-  </a>
-  <a href="https://pypi.org/project/vietquill/">
-    <img src="https://img.shields.io/pypi/pyversions/vietquill?color=B7181F" alt="Python">
-  </a>
-  <a href="https://pepy.tech/project/vietquill">
-    <img src="https://img.shields.io/pypi/dm/vietquill?color=B7181F" alt="Downloads">
-  </a>
-  <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/ngwgsang/vietquill?color=B7181F" alt="License">
-  </a>
-  <img src="https://img.shields.io/badge/Language-Vietnamese-B7181F" alt="Language">
-  <img src="https://img.shields.io/badge/Task-Paraphrase%20Generation-B7181F" alt="Task">
-  <a href="https://huggingface.co/collections/ngwgsang/vietquill">
-    <img src="https://img.shields.io/badge/🤗-Models-B7181F" alt="Models">
-  </a>
-  <a href="https://ieeexplore.ieee.org/document/11685721">
-    <img src="https://img.shields.io/badge/IEEE%20Xplore-Paper-B7181F?logo=IEEE&logoColor=white" alt="IEEE Xplore">
-  </a>
+  <a href="https://pypi.org/project/vietquill/"><img src="https://img.shields.io/pypi/v/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="PyPI"></a>
+  <a href="https://pypi.org/project/vietquill/"><img src="https://img.shields.io/pypi/pyversions/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="Python"></a>
+  <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ngwgsang/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="License"></a>
+  <a href="https://huggingface.co/collections/ngwgsang/vietquill"><img src="https://img.shields.io/badge/Models-Hugging%20Face-C8202A?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=huggingface&logoColor=white" alt="Models"></a>
+  <a href="https://ieeexplore.ieee.org/document/11685721"><img src="https://img.shields.io/badge/Paper-IEEE%20Xplore-C8202A?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=ieee&logoColor=white" alt="Paper"></a>
+  <a href="https://github.com/ngwgsang/vietquill"><img src="https://img.shields.io/github/stars/ngwgsang/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=github&logoColor=white" alt="GitHub Stars"></a>
 </p>
 
 ---
@@ -42,10 +28,10 @@
 
 === "Paraphrase Generation"
     ```python
-    from vietquill import EnsembleModelForParaphraseGeneration, ParaphraseStyle
+    from vietquill import AutoModelForParaphraseGeneration, ParaphraseStyle
 
-    # Load model from Hugging Face Hub
-    model = EnsembleModelForParaphraseGeneration()
+    # Load the default Chimera model (sentences and questions)
+    model = AutoModelForParaphraseGeneration()
 
     # Generate with balanced style preset
     result = model.paraphrase(
@@ -55,21 +41,21 @@
     )
 
     print(result)
-    # Output: ['Thời tiết hôm nay rất đẹp, tôi muốn đi dạo công viên.', ...]
     ```
 
 === "Quality Estimation"
     ```python
-    from vietquill import EnsembleModelForParaphraseQualityEstimation
+    from vietquill import AutoModelForQualityEstimation
 
-    estimator = EnsembleModelForParaphraseQualityEstimation()
+    estimator = AutoModelForQualityEstimation(
+        "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
+    )
     scores = estimator.estimate(
-        original="Hôm nay trời đẹp quá, mình muốn đi dạo công viên.",
-        paraphrase="Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
+        "Hôm nay trời đẹp quá, mình muốn đi dạo công viên.",
+        "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
     )
 
     print(scores)
-    # Output: {'lexical_score': 24.48, 'syntactic_score': 78.26, 'semantic_score': 64.2}
     ```
 
 ### Navigation
