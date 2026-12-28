@@ -25,17 +25,12 @@ This repository accompanies our paper, [VietQuill: Quality-Controlled Paraphrase
 
 ## Installation
 
-Create and activate a virtual environment with venv and project manager.
+One line and you're in. Python 3.10+, GPU picked up automatically.
 
-```cmd
-python -m venv .\venv
-```
-
-Install VietQuill in your virtual environment.
-
-```cmd
+```bash
 pip install vietquill
 ```
+
 
 ## Quickstart
 
