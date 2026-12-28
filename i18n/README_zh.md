@@ -43,7 +43,7 @@ pip install vietquill
 
 使用 `AutoModelForParaphraseGeneration` 对词汇（lexical）、语义（semantic）与句法（syntactic）属性进行细粒度控制。
 
-默认加载 **Chimera**，用一个模型同时处理陈述句与疑问句。未指定的属性不受约束。
+默认加载 **VietQuill Base**，用一个模型同时处理陈述句与疑问句。未指定的属性不受约束。
 
 ```python
 from vietquill import AutoModelForParaphraseGeneration
@@ -139,50 +139,19 @@ print(result)
 ```
 
 ```python
-from vietquill import AutoModelForQualityEstimation
+from vietquill import MetricQualityEstimator
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-)
+estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic"))
 result = estimator.estimate(original, paraphrase)
 print(result)
 ```
 
 ## 模型列表 (Model List)
 
-每个 checkpoint 都是单个模型：使用 `AutoModelForParaphraseGeneration` 加载生成模型，使用 `AutoModelForQualityEstimation` 加载质量评估模型。不传参数时，生成模型默认加载 Chimera。
-
-### 官方 Checkpoints (Official Checkpoints)
-
-发布在 [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) 上的官方 checkpoints 根据训练数据分为三个系列：
-
-#### Chimera 系列（默认）
-同时处理陈述句与疑问句的**单一联合模型**，在合成数据与 ViQPC 句对上训练。控制值与实际指标（词级 Jaccard、成分树相似度、PhoBERT BERTScore）使用同一尺度：
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | `AutoModelForParaphraseGeneration` | 904 MB |
-
-#### Tsubaki 系列
-在公开研究数据集（陈述句为 **ViSP**，疑问句为 **ViQP**）上训练。适用于常规句子改写、学术研究与基准评测：
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-| [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-
-#### Ume 系列
-在 **10万条合成数据（100K Synthesis）** 上训练，包含更长、语法结构更复杂且更多样化的句对（句子：[`ngwgsang/vietquill-qcpg-100k-synthesis-sentence`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence)，问题：[`ngwgsang/vietquill-qcpg-100k-synthesis-question`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question)）：
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
+官方 checkpoint 为 [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base)（904 MB），默认加载。它用一个模型同时处理越南语陈述句与疑问句，控制值与实际指标（词级 Jaccard、成分树相似度、PhoBERT BERTScore）使用同一尺度。
 
 > **注意：** 有关各模型的更多信息，请参阅 [模型与 Checkpoints](https://ngwgsang.github.io/vietquill/models/)。
 

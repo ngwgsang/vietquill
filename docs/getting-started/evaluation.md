@@ -1,43 +1,12 @@
 # Paraphrase Evaluation
 
-VietQuill provides a comprehensive suite of evaluation tools, ranging from fast rule-based estimators to state-of-the-art neural quality models and academic NLP metrics.
-
----
-
-### Neural Quality Estimation
-
-`AutoModelForQualityEstimation` loads a sequence classification model that predicts all three scores in one pass. Use the `sentence` model for statements and the `question` model for questions:
-
-```python
-from vietquill import AutoModelForQualityEstimation
-
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-)
-
-original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
-paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
-
-scores = estimator.estimate(original, paraphrase)
-print(scores)  # lexical_score, syntactic_score and semantic_score, each from 0 to 100
-```
-
-To score many pairs, use `estimate_batch`, which runs batched forward passes and returns one dictionary per pair in input order:
-
-```python
-results = estimator.estimate_batch(
-    [(original, paraphrase), (original, "Hôm nay trời đẹp, tôi muốn đi dạo công viên.")],
-    batch_size=32,
-)
-```
-
-When an estimator is used for `min_semantic` filtering during generation, all candidates of a batch are scored with a single `estimate_batch` call.
+VietQuill provides a comprehensive suite of evaluation tools, from quality scores on the scale of the generation controls to academic NLP metrics.
 
 ---
 
 ### Metric-Based Quality Estimation
 
-`MetricQualityEstimator` measures the same three dimensions with the metrics that label the Chimera training data, so its scores can be compared directly with the control values you request:
+`MetricQualityEstimator` scores a paraphrase on three dimensions with the metrics that label the training data of VietQuill Base. Its scores can be compared directly with the control values you request:
 
 | Score | Metric |
 | :--- | :--- |
@@ -48,6 +17,9 @@ When an estimator is used for `min_semantic` filtering during generation, all ca
 ```python
 from vietquill import MetricQualityEstimator
 
+original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
+paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
+
 estimator = MetricQualityEstimator()
 scores = estimator.estimate_batch([(original, paraphrase)])
 
@@ -56,8 +28,6 @@ fast = MetricQualityEstimator(dimensions=("lexical",))
 ```
 
 See [Installation](installation.md#word-segmentation-for-semantic-scores) for the requirements of the semantic and syntactic scores. Pass `word_segmenter=None` to skip segmentation; semantic scores are then on a different, generally lower scale.
-
-The neural estimators above were trained on other labels. Do not compare their scores with these, or with Chimera control values.
 
 ---
 

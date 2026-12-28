@@ -15,11 +15,10 @@ STANZA_LABEL_VERSION = "1.14.0"
 
 class MetricQualityEstimator(BaseEstimator):
     """
-    Scores pairs with the three metrics that label the training data of the joint (Chimera)
-    checkpoints: word Jaccard, constituency-tree similarity and PhoBERT BERTScore.
+    Scores pairs with the three metrics that label the training data of VietQuill Base:
+    word Jaccard, constituency-tree similarity and PhoBERT BERTScore.
 
-    Scores are therefore on the same scale as the control values, unlike the neural
-    estimators. Each metric is loaded on first use.
+    Scores are therefore on the same scale as the control values. Each metric is loaded on first use.
     """
 
     def __init__(
@@ -31,7 +30,7 @@ class MetricQualityEstimator(BaseEstimator):
         """
         Args:
             word_segmenter: Segmenter applied before BERTScore. "vncorenlp" (requires Java and
-                ``pip install vietquill[vncorenlp]``) matches the Chimera labels.
+                ``pip install vietquill[vncorenlp]``) matches the training labels.
             device: Device for BERTScore ('cuda' or 'cpu').
             dimensions: Dimensions to score, any of "lexical", "syntactic", "semantic".
         """
