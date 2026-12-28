@@ -3,38 +3,16 @@
 </p>
 <h3 align="center">A Toolkit for Quality-Controlled Vietnamese Paraphrase Generation & Evaluation</h3>
 <p align="center">
-  <a href="https://ngwgsang.github.io/vietquill/">
-    <img src="https://img.shields.io/badge/文档-VietQuill-D91F26?style=for-the-badge&logo=materialformkdocs&logoColor=white" alt="VietQuill Documentation">
-  </a>
-</p>
-
-
-<p align="center">
-  <a href="https://pypi.org/project/vietquill/">
-    <img src="https://img.shields.io/pypi/v/vietquill?color=B7181F" alt="PyPI">
-  </a>
-  <a href="https://pypi.org/project/vietquill/">
-    <img src="https://img.shields.io/pypi/pyversions/vietquill?color=B7181F" alt="Python">
-  </a>
-  <a href="https://pepy.tech/project/vietquill">
-    <img src="https://img.shields.io/pypi/dm/vietquill?color=B7181F" alt="Downloads">
-  </a>
-  <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/ngwgsang/vietquill?color=B7181F" alt="License">
-  </a>
-  <img src="https://img.shields.io/badge/Language-Vietnamese-B7181F" alt="Language">
-  <img src="https://img.shields.io/badge/Task-Paraphrase%20Generation-B7181F" alt="Task">
-  <a href="https://huggingface.co/collections/ngwgsang/vietquill">
-    <img src="https://img.shields.io/badge/🤗-Models-B7181F" alt="Models">
-  </a>
-  <a href="https://ieeexplore.ieee.org/document/11685721">
-    <img src="https://img.shields.io/badge/IEEE%20Xplore-Paper-B7181F?logo=IEEE&logoColor=white" alt="IEEE Xplore">
-  </a>
-  <img src="https://img.shields.io/github/stars/ngwgsang/vietquill?color=B7181F" alt="GitHub Stars">
+  <a href="https://pypi.org/project/vietquill/"><img src="https://img.shields.io/pypi/v/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="PyPI"></a>
+  <a href="https://pypi.org/project/vietquill/"><img src="https://img.shields.io/pypi/pyversions/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="Python"></a>
+  <a href="https://github.com/ngwgsang/vietquill/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ngwgsang/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A" alt="License"></a>
+  <a href="https://huggingface.co/collections/ngwgsang/vietquill"><img src="https://img.shields.io/badge/Models-Hugging%20Face-C8202A?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=huggingface&logoColor=white" alt="Models"></a>
+  <a href="https://ieeexplore.ieee.org/document/11685721"><img src="https://img.shields.io/badge/Paper-IEEE%20Xplore-C8202A?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=ieee&logoColor=white" alt="Paper"></a>
+  <a href="https://github.com/ngwgsang/vietquill"><img src="https://img.shields.io/github/stars/ngwgsang/vietquill?style=flat-square&labelColor=2B2B2B&color=C8202A&logo=github&logoColor=white" alt="GitHub Stars"></a>
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> | <a href="README_vi.md">Tiếng Việt</a> | <b>简体中文</b> | <a href="README_ja.md">日本語</a> | <a href="README_fr.md">Français</a>
+  <a href="https://ngwgsang.github.io/vietquill/"><b>文档</b></a> | <a href="../README.md">English</a> | <a href="README_vi.md">Tiếng Việt</a> | <b>简体中文</b> | <a href="README_ja.md">日本語</a> | <a href="README_fr.md">Français</a>
 </p>
 
 
@@ -63,34 +41,34 @@ pip install vietquill
 
 ### 复述生成 (Paraphrase Generate)
 
-使用 `EnsembleModelForParaphraseGeneration` 对词汇（lexical）、语义（semantic）与句法（syntactic）属性进行细粒度控制。
+使用 `AutoModelForParaphraseGeneration` 对词汇（lexical）、语义（semantic）与句法（syntactic）属性进行细粒度控制。
+
+默认加载 **Chimera**，用一个模型同时处理陈述句与疑问句。未指定的属性不受约束。
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 result = model.paraphrase("Hôm nay trời đẹp quá, mình muốn đi dạo công viên.")
 print(result)
-# >>> ['Hôm nay trời đẹp, tôi muốn đi dạo công viên.']
 ```
 
 通过 `num_candidates` 参数生成多个复述候选句：
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 result = model.paraphrase("Thủ đô của nước Pháp là thành phố nào?", num_candidates=3)
 print(result)
-# >>> ['Nước Pháp có thủ đô là thành phố nào?', 'Nước Pháp có thủ đô là thành phố tên gì?', 'Nước Pháp có thủ đô là thành phố tên là gì?']
 ```
 
 如果有多个句子并希望借助 GPU 加速，建议使用 `paraphrases` 进行批量生成（Batch）：
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentences = [
     "Hôm nay trời đẹp quá, mình muốn đi dạo công viên.",
     "Thủ đô của nước Pháp là thành phố nào?",
@@ -100,45 +78,40 @@ sentences = [
 # 批量生成复述
 results = model.paraphrases(sentences)
 print(results)
-# >>> [['Hôm nay trời đẹp, tôi muốn đi dạo công viên.'], ['Nước Pháp có thủ đô là thành phố nào?']]
 ```
 
 使用 `lexical`、`syntactic`、`semantic` 调整复述质量与多样性：
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentence = "Tôi rất thích ăn phở vào buổi sáng và uống một cốc cà phê nóng."
 
 # 指定控制级别生成
 paraphrase = model.paraphrase(sentence, lexical=90, syntactic=70, semantic=70, num_candidates=2)
 print(paraphrase)
-# >>> ['Bữa sáng tôi ăn phở, uống một cốc cà phê nóng.', 'Bữa sáng tôi ăn phở và một cốc cà phê nóng.']
 ```
 
 也可以通过 `ParaphraseStyle` 枚举（或传入风格字符串）使用预设的风格（Presets）：
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration, ParaphraseStyle
+from vietquill import AutoModelForParaphraseGeneration, ParaphraseStyle
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentence = "Mỗi ngày, có bao nhiêu người Việt Nam sử dụng mạng xã hội?"
 
 # 使用 CONSERVATIVE（保守型：高语义保留，微调词汇）
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.CONSERVATIVE)
 print(paraphrase)
-# >>> ['Mỗi ngày có bao nhiêu người Việt Nam sử dụng mạng xã hội?']
 
 # 使用 BALANCED（平衡型：兼顾多样性与语义保留）
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.BALANCED)
 print(paraphrase)
-# >>> ['Số lượng người Việt Nam sử dụng mạng xã hội mỗi ngày là bao nhiêu?']
 
 # 使用 DIVERSE（多样型：高多样性改写）
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.DIVERSE)
 print(paraphrase)
-# >>> ['Có bao nhiêu người Việt Nam sử dụng mạng xã hội mỗi ngày?']
 ```
 
 ### 质量评估 (Paraphrase Evaluate)
@@ -166,37 +139,40 @@ print(result)
 ```
 
 ```python
-from vietquill import EnsembleModelForParaphraseQualityEstimation
+from vietquill import AutoModelForQualityEstimation
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-estimator = EnsembleModelForParaphraseQualityEstimation()
+estimator = AutoModelForQualityEstimation(
+    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
+)
 result = estimator.estimate(original, paraphrase)
 print(result)
-# >>> {'lexical_score': 24.48, 'syntactic_score': 78.26, 'semantic_score': 64.2}
 ```
 
 ## 模型列表 (Model List)
 
-VietQuill 支持两种类型的模型加载器：
-
-- **`EnsembleModel`**：加载多个 checkpoint，并在 `sentence`（陈述句）和 `question`（疑问句）模型之间进行自动路由。
-- **`AutoModel`**：直接从仓库根目录加载单个 checkpoint，无需路由。
+每个 checkpoint 都是单个模型：使用 `AutoModelForParaphraseGeneration` 加载生成模型，使用 `AutoModelForQualityEstimation` 加载质量评估模型。不传参数时，生成模型默认加载 Chimera。
 
 ### 官方 Checkpoints (Official Checkpoints)
 
-发布在 [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) 上的官方 checkpoints 根据训练数据分为两个系列：
+发布在 [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) 上的官方 checkpoints 根据训练数据分为三个系列：
+
+#### Chimera 系列（默认）
+同时处理陈述句与疑问句的**单一联合模型**，在合成数据与 ViQPC 句对上训练。控制值与实际指标（词级 Jaccard、成分树相似度、PhoBERT BERTScore）使用同一尺度：
+
+| Model | Class | Size |
+| :--- | :--- | :--- |
+| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | `AutoModelForParaphraseGeneration` | 904 MB |
 
 #### Tsubaki 系列
 在公开研究数据集（陈述句为 **ViSP**，疑问句为 **ViQP**）上训练。适用于常规句子改写、学术研究与基准评测：
 
 | Model | Class | Size |
 | :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-tsubaki) | `EnsembleModelForParaphraseGeneration` | 4.19 GB* |
 | [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
 | [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-velectra-estimator-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-tsubaki) | `EnsembleModelForParaphraseQualityEstimation` | 1.64 GB* |
 | [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
 | [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
 
@@ -205,11 +181,9 @@ VietQuill 支持两种类型的模型加载器：
 
 | Model | Class | Size |
 | :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-ume) | `EnsembleModelForParaphraseGeneration` | 4.19 GB* |
 | [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
 | [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
 
-\* *每个官方集成 Hub 仓库均将 **sentence** 和 **question** 子文件夹打包在一个统一的模型包中。*
 > **注意：** 有关各模型的更多信息，请参阅 [模型与 Checkpoints](https://ngwgsang.github.io/vietquill/models/)。
 
 ## One More Thing...

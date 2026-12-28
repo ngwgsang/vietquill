@@ -13,6 +13,7 @@ from vietquill.evaluation import (
     AutoModelForParaphraseQualityEstimation,
     AutoModelForQualityEstimation,
     EnsembleModelForParaphraseQualityEstimation,
+    MetricQualityEstimator,
 )
 
 __version__ = "2.2.0"
@@ -23,6 +24,7 @@ __all__ = [
     "EnsembleModelForParaphraseQualityEstimation",
     "AutoModelForQualityEstimation",
     "AutoModelForParaphraseQualityEstimation",
+    "MetricQualityEstimator",
     "ParaphraseStyle",
     "ControlValue",
     "Mimic",

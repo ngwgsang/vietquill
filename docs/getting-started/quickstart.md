@@ -4,19 +4,18 @@ Get started with VietQuill in less than 5 minutes!
 
 ### 1. Single Sentence Paraphrasing
 
-The primary interface for paraphrase generation is `EnsembleModelForParaphraseGeneration`.
+The primary interface for paraphrase generation is `AutoModelForParaphraseGeneration`. By default it loads [Chimera](generation.md#the-chimera-checkpoint), one model for both sentences and questions.
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 
 # Initializes model and downloads weights from Hugging Face if not cached
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 
 text = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 results = model.paraphrase(text)
 
 print(results)
-# ['Hôm nay trời đẹp, tôi muốn đi dạo công viên.']
 ```
 
 ### 2. Generating Multiple Candidates
@@ -33,21 +32,14 @@ for idx, cand in enumerate(results, start=1):
     print(f"{idx}. {cand}")
 ```
 
-Output:
-```text
-1. Nước Pháp có thủ đô là thành phố nào?
-2. Nước Pháp có thủ đô là thành phố tên gì?
-3. Nước Pháp có thủ đô là thành phố tên là gì?
-```
-
 ### 3. Using Style Presets
 
 VietQuill provides predefined generation styles via `ParaphraseStyle`:
 
 ```python
-from vietquill import EnsembleModelForParaphraseGeneration, ParaphraseStyle
+from vietquill import AutoModelForParaphraseGeneration, ParaphraseStyle
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 sentence = "Mỗi ngày, có bao nhiêu người Việt Nam sử dụng mạng xã hội?"
 
 # Conservative: High semantic similarity, low lexical modification
@@ -70,30 +62,44 @@ You can directly control attributes on a scale of `0` to `100`:
 - `syntactic`: Desired syntactic similarity / tree overlap.
 - `semantic`: Desired semantic preservation.
 
+An attribute you leave out is not constrained.
+
 ```python
 result = model.paraphrase(
     "Tôi rất thích ăn phở vào buổi sáng và uống một cốc cà phê nóng.",
     lexical=70,
     syntactic=70,
-    semantic=95,
+    semantic=85,
     num_candidates=2
 )
 print(result)
 ```
 
-### 5. Estimating Paraphrase Quality
+### 5. Measuring Paraphrase Quality
 
-Evaluate similarity and divergence between original and candidate sentences:
+`score` measures outputs with the same metrics, and on the same scale, as the control values above:
 
 ```python
-from vietquill import EnsembleModelForParaphraseQualityEstimation
+source = "Tôi rất thích ăn phở vào buổi sáng và uống một cốc cà phê nóng."
+print(model.score([source], [result[0]], dimensions=("lexical", "syntactic")))
+```
 
-estimator = EnsembleModelForParaphraseQualityEstimation()
+The `semantic` dimension also needs Java and an extra package, see [Installation](installation.md#word-segmentation-for-semantic-scores).
+
+### 6. Estimating Quality with a Neural Model
+
+A neural estimator predicts all three scores in one pass, on its own scale. Use the `sentence` model for statements and the `question` model for questions:
+
+```python
+from vietquill import AutoModelForQualityEstimation
+
+estimator = AutoModelForQualityEstimation(
+    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
+)
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
 scores = estimator.estimate(original, paraphrase)
 print(scores)
-# {'lexical_score': 24.48, 'syntactic_score': 78.26, 'semantic_score': 64.2}
 ```

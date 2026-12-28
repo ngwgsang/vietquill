@@ -4,7 +4,12 @@ This file contains the default settings.
 """
 
 MODELS = {
+    # Joint checkpoint: one model for questions and sentences (AutoModelForParaphraseGeneration).
     "paraphraser": {
+        "hub_id": "ngwgsang/vietquill-base",
+    },
+    # Two-model repository with sentence/ and question/ (EnsembleModelForParaphraseGeneration).
+    "paraphraser_ensemble": {
         "hub_id": "ngwgsang/vietquill-vit5-base-ume",
     },
     "estimators": {
