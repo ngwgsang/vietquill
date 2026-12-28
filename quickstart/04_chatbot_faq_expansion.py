@@ -10,7 +10,7 @@ import json
 
 import torch
 
-from vietquill import EnsembleModelForParaphraseGeneration, ParaphraseStyle
+from vietquill import AutoModelForParaphraseGeneration, ParaphraseStyle
 
 FAQ = [
     {
@@ -30,7 +30,7 @@ VARIANTS_PER_QUESTION = 4
 OUTPUT = "faq_expanded.jsonl"
 
 torch.manual_seed(42)
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 
 variants = model.paraphrases(
     [item["question"] for item in FAQ],

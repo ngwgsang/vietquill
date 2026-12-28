@@ -29,6 +29,13 @@ On Google Colab:
 Model weights are downloaded from the Hugging Face Hub on the first run. A GPU is
 used automatically when available.
 
+Scripts 02 and 03 score the `semantic` dimension with `MetricQualityEstimator`, which
+needs Java and the VnCoreNLP extra:
+
+```bash
+pip install -U "vietquill[vncorenlp]"
+```
+
 Script 06 calls an OpenAI-compatible API instead of the local models:
 
 ```bash

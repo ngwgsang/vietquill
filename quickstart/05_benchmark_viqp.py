@@ -7,7 +7,7 @@ Paraphrase a sample of ViQP test questions and report:
 
 Run: python quickstart/05_benchmark_viqp.py
 """
-from vietquill import EnsembleModelForParaphraseGeneration
+from vietquill import AutoModelForParaphraseGeneration
 from vietquill.data import ViQPDataset
 from vietquill.evaluation import BERTScoreMetric, BLEUMetric
 
@@ -17,7 +17,7 @@ BATCH_SIZE = 16
 test = ViQPDataset().load_pairs()["test"].shuffle(seed=42).select(range(NUM_SAMPLES))
 sources, references = test["sentence1"], test["sentence2"]
 
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 predictions = [cands[0] for cands in model.paraphrases(sources, batch_size=BATCH_SIZE)]
 
 bleu_ref, self_bleu, bertscore = BLEUMetric(), BLEUMetric(), BERTScoreMetric()

@@ -1,6 +1,6 @@
 """Case study 3: Generate, score and rank candidates.
 
-Over-generate candidates, score each with the neural quality estimator and
+Over-generate candidates, score each with the metric quality estimator and
 keep the one closest to a target profile, e.g. "keep the meaning, change the
 wording" for rewriting content without copying it verbatim.
 
@@ -9,8 +9,8 @@ Run: python quickstart/03_quality_ranking.py
 import torch
 
 from vietquill import (
-    EnsembleModelForParaphraseGeneration,
-    EnsembleModelForParaphraseQualityEstimation,
+    AutoModelForParaphraseGeneration,
+    MetricQualityEstimator,
 )
 
 SENTENCES = [
@@ -23,8 +23,8 @@ TARGET = {"semantic_score": 90, "lexical_score": 40}
 MIN_SEMANTIC = 75
 
 torch.manual_seed(42)
-model = EnsembleModelForParaphraseGeneration()
-estimator = EnsembleModelForParaphraseQualityEstimation()
+model = AutoModelForParaphraseGeneration()
+estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic", "semantic"))
 
 
 def distance(scores):

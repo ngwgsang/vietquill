@@ -11,8 +11,8 @@ import csv
 import torch
 
 from vietquill import (
-    EnsembleModelForParaphraseGeneration,
-    EnsembleModelForParaphraseQualityEstimation,
+    AutoModelForParaphraseGeneration,
+    MetricQualityEstimator,
     ParaphraseStyle,
 )
 
@@ -29,8 +29,8 @@ MIN_SEMANTIC = 85
 OUTPUT = "augmented_intents.csv"
 
 torch.manual_seed(42)
-model = EnsembleModelForParaphraseGeneration()
-estimator = EnsembleModelForParaphraseQualityEstimation()
+model = AutoModelForParaphraseGeneration()
+estimator = MetricQualityEstimator(dimensions=("semantic",))
 
 texts = [text for text, _ in DATASET]
 batches = model.paraphrases(

@@ -8,13 +8,13 @@ Run: python quickstart/01_basic_paraphrase.py
 import torch
 
 from vietquill import (
-    EnsembleModelForParaphraseGeneration,
-    EnsembleModelForParaphraseQualityEstimation,
+    AutoModelForParaphraseGeneration,
+    MetricQualityEstimator,
     ParaphraseStyle,
 )
 
 torch.manual_seed(42)  # BALANCED / DIVERSE use sampling
-model = EnsembleModelForParaphraseGeneration()
+model = AutoModelForParaphraseGeneration()
 
 text = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 question = "Thủ đô của nước Pháp là thành phố nào?"
@@ -22,7 +22,7 @@ question = "Thủ đô của nước Pháp là thành phố nào?"
 print("== Default ==")
 print(model.paraphrase(text))
 
-print("\n== Multiple candidates (question routed to the question model) ==")
+print("\n== Multiple candidates ==")
 for i, cand in enumerate(model.paraphrase(question, num_candidates=3), 1):
     print(f"{i}. {cand}")
 
@@ -37,5 +37,5 @@ sentence = "Tôi rất thích ăn phở vào buổi sáng và uống một cốc
 print(model.paraphrase(sentence, lexical=70, syntactic=70, semantic=95, num_candidates=2))
 
 print("\n== Quality estimation ==")
-estimator = EnsembleModelForParaphraseQualityEstimation()
+estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic"))
 print(estimator.estimate(text, "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."))
