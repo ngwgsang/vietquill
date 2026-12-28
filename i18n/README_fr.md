@@ -25,15 +25,9 @@ Ce dépôt accompagne notre article, [VietQuill: Quality-Controlled Paraphrase G
 
 ## Installation
 
-Créez et activez un environnement virtuel à l'aide de `venv` :
+Une ligne, et c'est parti. Python 3.10+, GPU détecté automatiquement.
 
-```cmd
-python -m venv .\venv
-```
-
-Installez VietQuill dans votre environnement virtuel :
-
-```cmd
+```bash
 pip install vietquill
 ```
 

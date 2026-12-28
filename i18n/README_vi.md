@@ -25,15 +25,9 @@ Kho lưu trữ này đi kèm bài báo khoa học của chúng tôi: [VietQuill:
 
 ## Cài đặt
 
-Tạo và kích hoạt môi trường ảo với venv và trình quản lý dự án.
+Một dòng là xong. Cần Python 3.10+, có GPU thì tự nhận.
 
-```cmd
-python -m venv .\venv
-```
-
-Cài đặt VietQuill trong môi trường ảo của bạn.
-
-```cmd
+```bash
 pip install vietquill
 ```
 

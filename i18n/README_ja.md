@@ -25,15 +25,9 @@ VietQuill は、品質制御可能なベトナム語言い換え生成および�
 
 ## インストール
 
-`venv` を使用して仮想環境を作成・有効化します：
+1行で準備完了。Python 3.10 以上に対応、GPU は自動で検出します。
 
-```cmd
-python -m venv .\venv
-```
-
-仮想環境内に VietQuill をインストールします：
-
-```cmd
+```bash
 pip install vietquill
 ```
 

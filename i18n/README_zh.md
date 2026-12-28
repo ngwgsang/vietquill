@@ -25,15 +25,9 @@ VietQuill 是一个用于质量可控的越南语复述生成与质量评估的�
 
 ## 安装
 
-使用 `venv` 创建并激活虚拟环境：
+一行命令，即刻开始。支持 Python 3.10+，自动识别 GPU。
 
-```cmd
-python -m venv .\venv
-```
-
-在虚拟环境中安装 VietQuill：
-
-```cmd
+```bash
 pip install vietquill
 ```
 
