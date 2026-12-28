@@ -2,6 +2,7 @@
 
 import logging
 from typing import List
+
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
@@ -17,6 +18,9 @@ logger = logging.getLogger(__name__)
 class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
     """
     Quality Control Paraphraser with automatic routing between specialized sentence and question models.
+
+    For two-model repositories (Tsubaki, Ume). Joint checkpoints (Chimera) handle both kinds
+    of text with one model: load them with ``AutoModelForParaphraseGeneration``.
     """
 
     def __init__(self, hub_id: str = None, device: str = None):
@@ -28,7 +32,8 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
             device: Device to run the model on.
         """
         self.hub_id = hub_id or get_config(
-            "models.paraphraser.hub_id", MODELS["paraphraser"]["hub_id"]
+            "models.paraphraser_ensemble.hub_id",
+            MODELS["paraphraser_ensemble"]["hub_id"],
         )
         self.device = (
             device if device else ("cuda" if torch.cuda.is_available() else "cpu")
@@ -51,13 +56,13 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
         self.model_question.to(self.device)
         self.model_question.eval()
 
-    def paraphrase(self, text: str, **kwargs) -> List[str]:
+    def paraphrases(self, texts: List[str], **kwargs) -> List[List[str]]:
         """
-        Generates paraphrases with quality control constraints.
-        Automatically detects if the input is a question and routes to the corresponding model.
+        Generates paraphrases for a batch of texts.
+        Automatically groups questions and sentences to run them through their respective models.
 
         Args:
-            text: Input text to paraphrase.
+            texts: List of input texts to paraphrase.
             **kwargs: Generation parameters and control values.
                 - semantic (int): Semantic control (0-100), default 90.
                 - syntactic (int): Syntactic control (0-100), default 85.
@@ -72,49 +77,7 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
                   below this value (requires an estimator).
                 - max_length (int): Max length.
                 - and any other transformers.GenerationConfig parameters.
-
-        Returns:
-            List of paraphrased strings.
-        """
-        is_question = text.strip().endswith("?")
-        model = self.model_question if is_question else self.model_sentence
-
-        sem_norm, syn_norm, lex_norm = self._resolve_controls(kwargs)
-        estimator, min_semantic = self._pop_quality_filter(kwargs)
-        input_text = self._format_input_text(text, sem_norm, syn_norm, lex_norm)
-        gen_kwargs, max_length, num_candidates = self._prepare_gen_kwargs(kwargs)
-
-        encoding = self.tokenizer(
-            input_text,
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            max_length=max_length,
-        )
-        input_ids = encoding["input_ids"].to(self.device)
-        attention_mask = encoding["attention_mask"].to(self.device)
-
-        with torch.no_grad():
-            outputs = model.generate(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                **gen_kwargs,
-            )
-
-        candidates = self.tokenizer.batch_decode(outputs, skip_special_tokens=True)
-        return self._postprocess(
-            text, candidates, num_candidates, estimator, min_semantic
-        )
-
-    def paraphrases(self, texts: List[str], **kwargs) -> List[List[str]]:
-        """
-        Generates paraphrases for a batch of texts.
-        Automatically groups questions and sentences to run them through their respective models.
-
-        Args:
-            texts: List of input texts to paraphrase.
-            **kwargs: Generation parameters and control values (same as paraphrase method).
-                - batch_size (int, optional): Texts per generate() call. Defaults to
+                - batch_size (int): Texts per generate() call. Defaults to
                   ``generation.batch_size`` in the config (16).
 
         Returns:
@@ -123,72 +86,29 @@ class EnsembleModelForParaphraseGeneration(BaseParaphraseGenerator):
         if not texts:
             return []
 
-        sentence_indices = []
-        question_indices = []
-        sentence_inputs = []
-        question_inputs = []
-
-        sem_norm, syn_norm, lex_norm = self._resolve_controls(kwargs)
+        controls = self._resolve_controls(kwargs)
         estimator, min_semantic = self._pop_quality_filter(kwargs)
         batch_size = self._pop_batch_size(kwargs)
         gen_kwargs, max_length, num_candidates = self._prepare_gen_kwargs(kwargs)
-        actual_num_return = gen_kwargs["num_return_sequences"]
 
+        groups = {"sentence": [], "question": []}
         for idx, text in enumerate(texts):
-            is_question = text.strip().endswith("?")
-            input_text = self._format_input_text(text, sem_norm, syn_norm, lex_norm)
-            if is_question:
-                question_indices.append(idx)
-                question_inputs.append(input_text)
-            else:
-                sentence_indices.append(idx)
-                sentence_inputs.append(input_text)
+            groups["question" if text.strip().endswith("?") else "sentence"].append(idx)
 
         results = [None] * len(texts)
-
-        def _generate_chunk(inputs, model, indices):
-            encoding = self.tokenizer(
-                inputs,
-                return_tensors="pt",
-                padding=True,
-                truncation=True,
-                max_length=max_length,
-            )
-            input_ids = encoding["input_ids"].to(self.device)
-            attention_mask = encoding["attention_mask"].to(self.device)
-
-            with torch.no_grad():
-                outputs = model.generate(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    **gen_kwargs,
+        for model, indices in (
+            (self.model_sentence, groups["sentence"]),
+            (self.model_question, groups["question"]),
+        ):
+            for start in range(0, len(indices), batch_size):
+                chunk = indices[start : start + batch_size]
+                sources = [texts[i] for i in chunk]
+                inputs = [self._format_input_text(t, *controls) for t in sources]
+                candidates = self._generate_candidates(model, inputs, max_length, gen_kwargs)
+                processed = self._postprocess_batch(
+                    sources, candidates, num_candidates, estimator, min_semantic
                 )
-
-            decoded = self.tokenizer.batch_decode(outputs, skip_special_tokens=True)
-
-            candidate_lists = [
-                decoded[i * actual_num_return : (i + 1) * actual_num_return]
-                for i in range(len(indices))
-            ]
-            processed = self._postprocess_batch(
-                [texts[idx] for idx in indices],
-                candidate_lists,
-                num_candidates,
-                estimator,
-                min_semantic,
-            )
-            for orig_idx, paraphrases in zip(indices, processed):
-                results[orig_idx] = paraphrases
-
-        def _generate_batch(inputs, model, indices):
-            for start in range(0, len(inputs), batch_size):
-                _generate_chunk(
-                    inputs[start : start + batch_size],
-                    model,
-                    indices[start : start + batch_size],
-                )
-
-        _generate_batch(sentence_inputs, self.model_sentence, sentence_indices)
-        _generate_batch(question_inputs, self.model_question, question_indices)
+                for idx, paraphrases in zip(chunk, processed):
+                    results[idx] = paraphrases
 
         return results

@@ -1,6 +1,7 @@
 from vietquill.evaluation.estimators.lexical_est import LexicalEstimator
 from vietquill.evaluation.estimators.semantic_est import SemanticEstimator
 from vietquill.evaluation.estimators.syntactic_est import SyntacticEstimator
+from vietquill.evaluation.estimators.metric_est import MetricQualityEstimator
 from vietquill.evaluation.estimators.neural_est import (
     AutoModelForParaphraseQualityEstimation,
     AutoModelForQualityEstimation,
@@ -16,6 +17,7 @@ __all__ = [
     "LexicalEstimator",
     "SemanticEstimator",
     "SyntacticEstimator",
+    "MetricQualityEstimator",
     "EnsembleModelForParaphraseQualityEstimation",
     "AutoModelForQualityEstimation",
     "AutoModelForParaphraseQualityEstimation",

@@ -4,6 +4,8 @@ from abc import ABC, abstractmethod
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
+import torch
+
 from vietquill.config import GENERATION
 from vietquill.generation.controllable_paraphraser.styles import (
     ParaphraseStyle,
@@ -14,14 +16,20 @@ from vietquill.utils.config import get_config
 
 logger = logging.getLogger(__name__)
 
+# Levels requested from checkpoints without a control schema (Tsubaki, Ume) by default.
+LEGACY_CONTROLS = {"semantic": 90, "syntactic": 85, "lexical": 80}
+
 
 class BaseParaphraseGenerator(ABC):
     """Abstract base class providing shared control resolution and candidate post-processing."""
 
     @staticmethod
-    def _resolve_controls(kwargs: Dict[str, Any]) -> Tuple[int, int, int]:
+    def _pop_controls(
+        kwargs: Dict[str, Any], defaults: Dict[str, Optional[int]]
+    ) -> Dict[str, Optional[float]]:
         """
-        Resolves style preset (if provided) and normalizes semantic, syntactic, and lexical controls.
+        Pops semantic, syntactic and lexical levels, taking missing ones from the style preset
+        (which also sets decoding defaults) or from ``defaults`` when no style is given.
         """
         style = kwargs.pop("style", None)
         if style is not None:
@@ -37,17 +45,25 @@ class BaseParaphraseGenerator(ABC):
                     f"style must be an instance of ParaphraseStyle or a string, not {type(style)}"
                 )
 
-            preset = STYLE_MAPPING[style]
-            semantic = kwargs.pop("semantic", preset["semantic"])
-            syntactic = kwargs.pop("syntactic", preset["syntactic"])
-            lexical = kwargs.pop("lexical", preset["lexical"])
+            defaults = STYLE_MAPPING[style]
             # Style decoding defaults; explicit keyword arguments take precedence.
             for key, value in STYLE_DECODING[style].items():
                 kwargs.setdefault(key, value)
-        else:
-            semantic = kwargs.pop("semantic", 90)
-            syntactic = kwargs.pop("syntactic", 85)
-            lexical = kwargs.pop("lexical", 80)
+
+        return {
+            key: kwargs.pop(key, defaults[key])
+            for key in ("semantic", "syntactic", "lexical")
+        }
+
+    @classmethod
+    def _resolve_controls(cls, kwargs: Dict[str, Any]) -> Tuple[int, int, int]:
+        """
+        Resolves style preset (if provided) and normalizes semantic, syntactic, and lexical controls.
+        """
+        levels = cls._pop_controls(kwargs, LEGACY_CONTROLS)
+        semantic, syntactic, lexical = (
+            levels["semantic"], levels["syntactic"], levels["lexical"]
+        )
 
         sem_norm = round(semantic / 5) * 5
         syn_norm = round(syntactic / 5) * 5
@@ -238,10 +254,33 @@ class BaseParaphraseGenerator(ABC):
             raise ValueError(f"batch_size must be >= 1, got {batch_size}")
         return batch_size
 
-    @abstractmethod
+    def _generate_candidates(
+        self, model: Any, inputs: List[str], source_length: int, gen_kwargs: Dict[str, Any]
+    ) -> List[List[str]]:
+        """Tokenizes one batch, runs ``model.generate`` and returns the candidates per input."""
+        encoding = self._encode(inputs, source_length)
+        with torch.no_grad():
+            outputs = model.generate(**encoding, **gen_kwargs)
+        decoded = self.tokenizer.batch_decode(outputs, skip_special_tokens=True)
+        n = gen_kwargs["num_return_sequences"]
+        return [decoded[i * n : (i + 1) * n] for i in range(len(inputs))]
+
+    def _encode(self, inputs: List[str], source_length: int) -> Dict[str, Any]:
+        """Tokenizes model inputs and moves them to the generator's device."""
+        encoding = self.tokenizer(
+            inputs,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=source_length,
+        )
+        return {
+            key: encoding[key].to(self.device) for key in ("input_ids", "attention_mask")
+        }
+
     def paraphrase(self, text: str, **kwargs) -> List[str]:
-        """Generates paraphrases for a single input text."""
-        pass
+        """Generates paraphrases for one text; same arguments as :meth:`paraphrases`."""
+        return self.paraphrases([text], **kwargs)[0]
 
     @abstractmethod
     def paraphrases(self, texts: List[str], **kwargs) -> List[List[str]]:
