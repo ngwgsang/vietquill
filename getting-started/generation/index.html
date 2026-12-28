@@ -648,10 +648,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#single-model-paraphrasing-automodelforparaphrasegeneration" class="md-nav__link">
+  <a href="#the-chimera-checkpoint" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Single-Model Paraphrasing: AutoModelForParaphraseGeneration
+        The Chimera Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other Checkpoints
       
     </span>
   </a>
@@ -1056,10 +1067,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#single-model-paraphrasing-automodelforparaphrasegeneration" class="md-nav__link">
+  <a href="#the-chimera-checkpoint" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Single-Model Paraphrasing: AutoModelForParaphraseGeneration
+        The Chimera Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other Checkpoints
       
     </span>
   </a>
@@ -1089,7 +1111,7 @@
 <h1 id="paraphrase-generation">Paraphrase Generation<a class="headerlink" href="#paraphrase-generation" title="Permanent link">&para;</a></h1>
 <p>This guide details how to configure and run controllable paraphrase generation with VietQuill.</p>
 <h3 id="how-controllable-generation-works">How Controllable Generation Works<a class="headerlink" href="#how-controllable-generation-works" title="Permanent link">&para;</a></h3>
-<p>VietQuill allows you to steer how the model paraphrases sentences using three control knobs (values from <code>0</code> to <code>100</code>, rounded to nearest 5):</p>
+<p>VietQuill allows you to steer how the model paraphrases sentences using three control knobs (values from <code>0</code> to <code>100</code>, rounded to the nearest 5). With the default checkpoint, a knob you leave out is not constrained:</p>
 <table>
 <thead>
 <tr>
@@ -1120,51 +1142,66 @@
 </tr>
 </tbody>
 </table>
-<p>VietQuill automatically attaches these constraints as a prefix before passing to the model:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>SEM_&lt;semantic&gt; SYN_&lt;syntactic&gt; LEX_&lt;lexical&gt; : &lt;your_text&gt;
-</span></code></pre></div>
-<p><em>Example:</em> <code>SEM_90 SYN_85 LEX_60 : Hôm nay trời đẹp quá, mình muốn đi dạo công viên.</code></p>
+<p>VietQuill turns these values into the control prefix the loaded checkpoint expects:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Checkpoint</th>
+<th style="text-align: left;">Prefix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Chimera (default)</td>
+<td style="text-align: left;"><code>T_SENT SEM_90 SYN_85 LEX_NA : &lt;your_text&gt;</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Tsubaki, Ume</td>
+<td style="text-align: left;"><code>SEM_90 SYN_85 LEX_80 : &lt;your_text&gt;</code></td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h3 id="generation-methods">Generation Methods<a class="headerlink" href="#generation-methods" title="Permanent link">&para;</a></h3>
 <h4 id="1-single-text-paraphrasing-paraphrase">1. Single Text Paraphrasing: <code>paraphrase</code><a class="headerlink" href="#1-single-text-paraphrasing-paraphrase" title="Permanent link">&para;</a></h4>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnsembleModelForParaphraseGeneration</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">EnsembleModelForParaphraseGeneration</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Chính phủ đang triển khai nhiều chính sách hỗ trợ doanh nghiệp nhỏ và vừa."</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">results</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">text</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">lexical</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">syntactic</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">semantic</span><span class="o">=</span><span class="mi">95</span><span class="p">,</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">num_candidates</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">num_beams</span><span class="o">=</span><span class="mi">5</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForParaphraseGeneration</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForParaphraseGeneration</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Chính phủ đang triển khai nhiều chính sách hỗ trợ doanh nghiệp nhỏ và vừa."</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">results</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">text</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">lexical</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">syntactic</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">semantic</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">num_candidates</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">num_beams</span><span class="o">=</span><span class="mi">5</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="2-batch-paraphrasing-paraphrases">2. Batch Paraphrasing: <code>paraphrases</code><a class="headerlink" href="#2-batch-paraphrasing-paraphrases" title="Permanent link">&para;</a></h4>
 <p>For processing large datasets or multiple sentences efficiently on GPU:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s2">"Hôm nay trời đẹp quá, mình muốn đi dạo công viên."</span><span class="p">,</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="s2">"Thủ đô của nước Pháp là thành phố nào?"</span><span class="p">,</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="s2">"Học máy là một nhánh quan trọng của trí tuệ nhân tạo."</span><span class="p">,</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="s2">"Làm thế nào để học lập trình Python nhanh nhất?"</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">]</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Batch inference</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">batch_results</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrases</span><span class="p">(</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">sentences</span><span class="p">,</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">batch_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">num_candidates</span><span class="o">=</span><span class="mi">2</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">)</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">for</span> <span class="n">orig</span><span class="p">,</span> <span class="n">cands</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sentences</span><span class="p">,</span> <span class="n">batch_results</span><span class="p">):</span>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Original: </span><span class="si">{</span><span class="n">orig</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cands</span><span class="p">:</span>
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  -&gt; </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="s2">"Hôm nay trời đẹp quá, mình muốn đi dạo công viên."</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="s2">"Thủ đô của nước Pháp là thành phố nào?"</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="s2">"Học máy là một nhánh quan trọng của trí tuệ nhân tạo."</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="s2">"Làm thế nào để học lập trình Python nhanh nhất?"</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">]</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Batch inference</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">batch_results</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrases</span><span class="p">(</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">sentences</span><span class="p">,</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">batch_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">num_candidates</span><span class="o">=</span><span class="mi">2</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">)</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">for</span> <span class="n">orig</span><span class="p">,</span> <span class="n">cands</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sentences</span><span class="p">,</span> <span class="n">batch_results</span><span class="p">):</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Original: </span><span class="si">{</span><span class="n">orig</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cands</span><span class="p">:</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  -&gt; </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
 <p><code>batch_size</code> is the number of texts per <code>generate()</code> call and defaults to <code>16</code> (<code>generation.batch_size</code> in the config), so large inputs are always processed in chunks. Each text expands into <code>num_beams</code> (at least <code>num_candidates + oversample</code>) sequences, so lower <code>batch_size</code> if you run out of GPU memory.</p>
 <hr />
@@ -1208,23 +1245,25 @@
 </tr>
 </tbody>
 </table>
-<p>The control values alone change the output of the Ume checkpoints very little, so each style also sets decoding defaults. Arguments you pass explicitly (<code>num_beams</code>, <code>top_p</code>, <code>do_sample</code>, ...) always override the preset. Sampled styles give different outputs on each call; seed with <code>torch.manual_seed</code> for reproducibility.</p>
+<p>Each style also sets decoding defaults. The presets were tuned on the Ume checkpoints, whose output changes little with the control values alone. Arguments you pass explicitly (<code>num_beams</code>, <code>top_p</code>, <code>do_sample</code>, ...) always override the preset. Sampled styles give different outputs on each call; seed with <code>torch.manual_seed</code> for reproducibility.</p>
 <p><code>DIVERSE</code> can drift in meaning. Supply a quality estimator to drop candidates whose estimated semantic score is below <code>min_semantic</code> (the best-scoring candidate is kept if none pass). The estimator is never loaded implicitly; pass it per call or set <code>model.estimator</code> once:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnsembleModelForParaphraseQualityEstimation</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">model</span><span class="o">.</span><span class="n">estimator</span> <span class="o">=</span> <span class="n">EnsembleModelForParaphraseQualityEstimation</span><span class="p">()</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">diverse</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">DIVERSE</span><span class="p">)</span>  <span class="c1"># filtered, min_semantic=80</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">strict</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">DIVERSE</span><span class="p">,</span> <span class="n">min_semantic</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricQualityEstimator</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Same scale as the Chimera control values</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">model</span><span class="o">.</span><span class="n">estimator</span> <span class="o">=</span> <span class="n">MetricQualityEstimator</span><span class="p">(</span><span class="n">dimensions</span><span class="o">=</span><span class="p">(</span><span class="s2">"semantic"</span><span class="p">,))</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">diverse</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">DIVERSE</span><span class="p">)</span>  <span class="c1"># filtered, min_semantic=80</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">strict</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">DIVERSE</span><span class="p">,</span> <span class="n">min_semantic</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
 </span></code></pre></div>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnsembleModelForParaphraseGeneration</span><span class="p">,</span> <span class="n">ParaphraseStyle</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">EnsembleModelForParaphraseGeneration</span><span class="p">()</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Dữ liệu lớn đóng vai trò then chốt trong chuyển đổi số."</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">conservative</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">CONSERVATIVE</span><span class="p">)</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">balanced</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"balanced"</span><span class="p">)</span> <span class="c1"># Strings are also accepted</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">diverse</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">DIVERSE</span><span class="p">)</span>
+<p>This estimator needs Java, see <a href="../installation/#word-segmentation-for-semantic-scores">Installation</a>. <code>AutoModelForQualityEstimation</code> works without it, but scores on a different scale, so choose <code>min_semantic</code> accordingly.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForParaphraseGeneration</span><span class="p">,</span> <span class="n">ParaphraseStyle</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForParaphraseGeneration</span><span class="p">()</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Dữ liệu lớn đóng vai trò then chốt trong chuyển đổi số."</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">conservative</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">CONSERVATIVE</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">balanced</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"balanced"</span><span class="p">)</span> <span class="c1"># Strings are also accepted</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">diverse</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">ParaphraseStyle</span><span class="o">.</span><span class="n">DIVERSE</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
 <h3 id="advanced-decoding-parameters">Advanced Decoding Parameters<a class="headerlink" href="#advanced-decoding-parameters" title="Permanent link">&para;</a></h3>
@@ -1232,7 +1271,7 @@
 <ul>
 <li><code>max_length</code> (int): Maximum generated sequence length (default: 128).</li>
 <li><code>num_beams</code> (int): Number of beams for beam search (default: 5). With <code>do_sample=True</code>, <code>num_beams=1</code> draws independent samples.</li>
-<li><code>no_repeat_ngram_size</code> (int): Prevent repetition of n-grams (default: 2).</li>
+<li><code>no_repeat_ngram_size</code> (int): Prevent repetition of n-grams (default: 3 with Chimera, 2 with other checkpoints).</li>
 <li><code>do_sample</code> (bool): Sample instead of beam search (default: False).</li>
 <li><code>oversample</code> (int): Extra sequences generated beyond <code>num_candidates</code> for de-duplication and filtering (default: 2).</li>
 <li><code>estimator</code> / <code>min_semantic</code>: Optional semantic filtering, see Style Presets above.</li>
@@ -1240,23 +1279,28 @@
 <li><code>top_p</code> (float): Nucleus sampling cutoff.</li>
 </ul>
 <hr />
-<h3 id="single-model-paraphrasing-automodelforparaphrasegeneration">Single-Model Paraphrasing: <code>AutoModelForParaphraseGeneration</code><a class="headerlink" href="#single-model-paraphrasing-automodelforparaphrasegeneration" title="Permanent link">&para;</a></h3>
-<p>If you are loading a standalone single checkpoint from Hugging Face Hub or a local path without sentence/question routing, use <code>AutoModelForParaphraseGeneration</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vietquill</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForParaphraseGeneration</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Loads directly from repository root</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForParaphraseGeneration</span><span class="p">(</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">hub_id</span><span class="o">=</span><span class="s2">"ngwgsang/vietquill-vit5-base-sentence-tsubaki"</span><span class="p">,</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">paraphrase</span><span class="p">(</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="s2">"Dữ liệu lớn đóng vai trò then chốt trong chuyển đổi số."</span><span class="p">,</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">lexical</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="n">syntactic</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    <span class="n">semantic</span><span class="o">=</span><span class="mi">90</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="p">)</span>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<h3 id="the-chimera-checkpoint">The Chimera Checkpoint<a class="headerlink" href="#the-chimera-checkpoint" title="Permanent link">&para;</a></h3>
+<p><code>AutoModelForParaphraseGeneration</code> loads <strong>Chimera</strong> by default, a single model for both questions and sentences. Its repository ships a <code>vietquill_control.json</code> that defines the control format, and the class follows it automatically:</p>
+<ul>
+<li><strong>Type token.</strong> The prefix starts with <code>T_QUES</code> or <code>T_SENT</code>, chosen by the final <code>?</code>. Override it with <code>kind="question"</code>, <code>"sentence"</code> or <code>None</code> (no token).</li>
+<li><strong>Optional axes.</strong> Any of <code>semantic</code>, <code>syntactic</code>, <code>lexical</code> you omit is sent as <code>*_NA</code>, meaning "no request".</li>
+<li><strong>Relative lexical control.</strong> <code>lexical</code> is still the absolute word overlap (0-100); it is converted to the overlap relative to what is normal at that semantic level. Pass <code>lexical_relative</code> to set that value directly (50 = normal, lower = fewer shared words).</li>
+<li><strong><code>snap</code></strong> (default <code>True</code>). Combinations that are rare in the training data are moved to the nearest well-covered one.</li>
+<li><strong><code>guidance</code></strong> (default <code>0</code>). Experimental: amplifies the control tokens while decoding, at roughly twice the cost.</li>
+</ul>
+<p>Control is monotonic on all three axes, but the reachable range is narrower than 0-100: beam search measured about 58-98 for <code>semantic</code>, 58-92 for <code>syntactic</code> and 36-79 for <code>lexical_relative</code>. With beam search, <code>semantic</code> of 90 or more often copies the source (20-74% of outputs); exact copies are dropped when another candidate exists, and sampling copies less.</p>
+<p><code>score</code> measures outputs on the same scale as the control values. See <a href="../installation/#word-segmentation-for-semantic-scores">Installation</a> for what it needs to match the training labels:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="n">paraphrases</span><span class="p">)</span>  <span class="c1"># lexical, syntactic, semantic and lexical_relative scores</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="n">paraphrases</span><span class="p">,</span> <span class="n">dimensions</span><span class="o">=</span><span class="p">(</span><span class="s2">"lexical"</span><span class="p">,))</span>
+</span></code></pre></div>
+<p>Use <a href="../evaluation/#metric-based-quality-estimation"><code>MetricQualityEstimator</code></a> for the same metrics as a standalone estimator, for example with <code>min_semantic</code>. The neural estimators were trained on a different scale.</p>
+<hr />
+<h3 id="other-checkpoints">Other Checkpoints<a class="headerlink" href="#other-checkpoints" title="Permanent link">&para;</a></h3>
+<p>A single Tsubaki or Ume checkpoint loads with the same class and keeps the plain prefix. Omitted knobs default to <code>semantic=90</code>, <code>syntactic=85</code>, <code>lexical=80</code>, and the Chimera-only arguments (<code>kind</code>, <code>lexical_relative</code>, <code>snap</code>, <code>guidance</code>) raise an error:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForParaphraseGeneration</span><span class="p">(</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">hub_id</span><span class="o">=</span><span class="s2">"ngwgsang/vietquill-vit5-base-sentence-tsubaki"</span><span class="p">,</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">)</span>
 </span></code></pre></div>
 
 

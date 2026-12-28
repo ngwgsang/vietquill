@@ -704,10 +704,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-tsubaki-series" class="md-nav__link">
+  <a href="#1-chimera-series-default" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Tsubaki Series
+        1. Chimera Series (default)
       
     </span>
   </a>
@@ -715,10 +715,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-ume-series" class="md-nav__link">
+  <a href="#2-tsubaki-series" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Ume Series
+        2. Tsubaki Series
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-ume-series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Ume Series
       
     </span>
   </a>
@@ -743,10 +754,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-paraphrase-generator-vit5" class="md-nav__link">
+  <a href="#1-joint-paraphrase-generator-chimera" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Paraphrase Generator (ViT5)
+        1. Joint Paraphrase Generator (Chimera)
       
     </span>
   </a>
@@ -754,10 +765,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-paraphrase-quality-estimator-velectra" class="md-nav__link">
+  <a href="#2-sentence-and-question-generators-tsubaki-ume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Paraphrase Quality Estimator (vELECTRA)
+        2. Sentence and Question Generators (Tsubaki, Ume)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-paraphrase-quality-estimator-velectra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Paraphrase Quality Estimator (vELECTRA)
       
     </span>
   </a>
@@ -988,10 +1010,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-tsubaki-series" class="md-nav__link">
+  <a href="#1-chimera-series-default" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Tsubaki Series
+        1. Chimera Series (default)
       
     </span>
   </a>
@@ -999,10 +1021,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-ume-series" class="md-nav__link">
+  <a href="#2-tsubaki-series" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Ume Series
+        2. Tsubaki Series
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-ume-series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Ume Series
       
     </span>
   </a>
@@ -1027,10 +1060,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-paraphrase-generator-vit5" class="md-nav__link">
+  <a href="#1-joint-paraphrase-generator-chimera" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Paraphrase Generator (ViT5)
+        1. Joint Paraphrase Generator (Chimera)
       
     </span>
   </a>
@@ -1038,10 +1071,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-paraphrase-quality-estimator-velectra" class="md-nav__link">
+  <a href="#2-sentence-and-question-generators-tsubaki-ume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Paraphrase Quality Estimator (vELECTRA)
+        2. Sentence and Question Generators (Tsubaki, Ume)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-paraphrase-quality-estimator-velectra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Paraphrase Quality Estimator (vELECTRA)
       
     </span>
   </a>
@@ -1077,9 +1121,9 @@
 <p>VietQuill provides officially trained checkpoints published on the Hugging Face Hub under the <a href="https://huggingface.co/collections/ngwgsang/vietquill"><code>ngwgsang</code></a> organization.</p>
 <hr />
 <h3 id="official-model-hub-collection">Official Model Hub Collection<a class="headerlink" href="#official-model-hub-collection" title="Permanent link">&para;</a></h3>
-<p>VietQuill models are divided into two series based on training data characteristics:</p>
-<h4 id="1-tsubaki-series">1. Tsubaki Series<a class="headerlink" href="#1-tsubaki-series" title="Permanent link">&para;</a></h4>
-<p>The <strong>Tsubaki</strong> series models are trained on public research datasets (<strong>ViSP</strong> for sentences and <strong>ViQP</strong> for questions). Ideal for standard sentence rewriting, research benchmarks, and question variations:</p>
+<p>VietQuill models are divided into three series based on training data characteristics:</p>
+<h4 id="1-chimera-series-default">1. Chimera Series (default)<a class="headerlink" href="#1-chimera-series-default" title="Permanent link">&para;</a></h4>
+<p><strong>Chimera</strong> is one joint model for both sentences and questions, trained on the synthesized data plus ViQPC pairs. <code>AutoModelForParaphraseGeneration</code> loads it by default:</p>
 <table>
 <thead>
 <tr>
@@ -1090,15 +1134,24 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-vit5-base-tsubaki"><code>ngwgsang/vietquill-vit5-base-tsubaki</code></a></td>
-<td style="text-align: left;"><a href="../api/generation/"><code>EnsembleModelForParaphraseGeneration</code></a></td>
-<td style="text-align: left;">4.19 GB*</td>
+<td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-base"><code>ngwgsang/vietquill-base</code></a></td>
+<td style="text-align: left;"><a href="../api/generation/"><code>AutoModelForParaphraseGeneration</code></a></td>
+<td style="text-align: left;">904 MB</td>
 </tr>
+</tbody>
+</table>
+<p>See <a href="../getting-started/generation/#the-chimera-checkpoint">The Chimera Checkpoint</a> for its controls and limits.</p>
+<h4 id="2-tsubaki-series">2. Tsubaki Series<a class="headerlink" href="#2-tsubaki-series" title="Permanent link">&para;</a></h4>
+<p>The <strong>Tsubaki</strong> series models are trained on public research datasets (<strong>ViSP</strong> for sentences and <strong>ViQP</strong> for questions). Ideal for standard sentence rewriting, research benchmarks, and question variations:</p>
+<table>
+<thead>
 <tr>
-<td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-velectra-estimator-tsubaki"><code>ngwgsang/vietquill-velectra-estimator-tsubaki</code></a></td>
-<td style="text-align: left;"><a href="../api/evaluation/"><code>EnsembleModelForParaphraseQualityEstimation</code></a></td>
-<td style="text-align: left;">1.64 GB*</td>
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Class</th>
+<th style="text-align: left;">Size</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki"><code>ngwgsang/vietquill-vit5-base-sentence-tsubaki</code></a></td>
 <td style="text-align: left;"><a href="../api/generation/"><code>AutoModelForParaphraseGeneration</code></a></td>
@@ -1111,8 +1164,7 @@
 </tr>
 </tbody>
 </table>
-<p>* <em>The ensemble Hub repository bundles both </em><em>sentence</em><em> and </em><em>question</em><em> subfolders.</em></p>
-<h4 id="2-ume-series">2. Ume Series<a class="headerlink" href="#2-ume-series" title="Permanent link">&para;</a></h4>
+<h4 id="3-ume-series">3. Ume Series<a class="headerlink" href="#3-ume-series" title="Permanent link">&para;</a></h4>
 <p>The <strong>Ume</strong> series models are trained on <strong>100K synthesized data</strong> comprising longer, more structurally complex, and diverse sentence pairs (sentences: <a href="https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence"><code>ngwgsang/vietquill-qcpg-100k-synthesis-sentence</code></a>, questions: <a href="https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question"><code>ngwgsang/vietquill-qcpg-100k-synthesis-question</code></a>):</p>
 <table>
 <thead>
@@ -1123,11 +1175,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-vit5-base-ume"><code>ngwgsang/vietquill-vit5-base-ume</code></a></td>
-<td style="text-align: left;"><a href="../api/generation/"><code>EnsembleModelForParaphraseGeneration</code></a></td>
-<td style="text-align: left;">4.19 GB*</td>
-</tr>
 <tr>
 <td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume"><code>ngwgsang/vietquill-vit5-base-sentence-ume</code></a></td>
 <td style="text-align: left;"><a href="../api/generation/"><code>AutoModelForParaphraseGeneration</code></a></td>
@@ -1140,26 +1187,55 @@
 </tr>
 </tbody>
 </table>
-<p>* <em>The ensemble Hub repository bundles both </em><em>sentence</em><em> and </em><em>question</em><em> subfolders.</em></p>
 <hr />
 <h3 id="model-architecture-details">Model Architecture Details<a class="headerlink" href="#model-architecture-details" title="Permanent link">&para;</a></h3>
-<h4 id="1-paraphrase-generator-vit5">1. Paraphrase Generator (ViT5)<a class="headerlink" href="#1-paraphrase-generator-vit5" title="Permanent link">&para;</a></h4>
-<p>Both <strong>Tsubaki</strong> (<a href="https://huggingface.co/ngwgsang/vietquill-vit5-base-tsubaki"><code>vietquill-vit5-base-tsubaki</code></a>) and <strong>Ume</strong> (<a href="https://huggingface.co/ngwgsang/vietquill-vit5-base-ume"><code>vietquill-vit5-base-ume</code></a>) share the exact same ViT5 architecture, input representation, and subfolder layout, differing only in the training data:</p>
+<h4 id="1-joint-paraphrase-generator-chimera">1. Joint Paraphrase Generator (Chimera)<a class="headerlink" href="#1-joint-paraphrase-generator-chimera" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Base Architecture</strong>: ViT5-base, a single checkpoint without subfolders.</li>
+<li><strong>Training Data</strong>: 200K sampled pairs, 100K questions and 100K sentences.</li>
+<li><strong>Labels</strong>: Measured directly with word Jaccard (LEX), constituency-tree similarity (SYN) and PhoBERT BERTScore (SEM), not predicted by a quality model.</li>
+<li><strong>Control Schema</strong>: <code>vietquill_control.json</code> in the repository, read automatically.</li>
+<li><strong>Input Representation</strong>:
+  <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>T_QUES|T_SENT SEM_&lt;5..95|NA&gt; SYN_&lt;5..95|NA&gt; LEX_&lt;5..95|NA&gt; : &lt;Input Text&gt;
+</span></code></pre></div>
+  <code>NA</code> means no request for that axis, and <code>LEX</code> is relative to the overlap that is normal at the requested <code>SEM</code>.</li>
+</ul>
+<h4 id="2-sentence-and-question-generators-tsubaki-ume">2. Sentence and Question Generators (Tsubaki, Ume)<a class="headerlink" href="#2-sentence-and-question-generators-tsubaki-ume" title="Permanent link">&para;</a></h4>
+<p><strong>Tsubaki</strong> and <strong>Ume</strong> share the same ViT5 architecture and input representation and differ only in training data. Each series has one checkpoint for sentences and one for questions, so pick the one that matches your text:</p>
 <ul>
 <li><strong>Base Architecture</strong>: ViT5 (Vietnamese T5 pre-trained on large-scale Vietnamese corpus).</li>
-<li><strong>Subfolder Structure</strong>:<ul>
-<li><code>sentence/</code>: Fine-tuned for sentence rewriting (Tsubaki: ViSP dataset; Ume: <a href="https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence"><code>vietquill-qcpg-100k-synthesis-sentence</code></a> with longer, more complex sentences).</li>
-<li><code>question/</code>: Fine-tuned for question rewriting (Tsubaki: ViQP dataset; Ume: <a href="https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question"><code>vietquill-qcpg-100k-synthesis-question</code></a>).</li>
-</ul>
-</li>
+<li><strong>Tsubaki</strong>: ViSP for sentences, ViQP for questions.</li>
+<li><strong>Ume</strong>: the 100K synthesis datasets listed above, with longer, more complex sentences.</li>
 <li><strong>Input Representation</strong>:
-  <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>SEM_&lt;0..100&gt; SYN_&lt;0..100&gt; LEX_&lt;0..100&gt; : &lt;Input Text&gt;
+  <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>SEM_&lt;0..100&gt; SYN_&lt;0..100&gt; LEX_&lt;0..100&gt; : &lt;Input Text&gt;
 </span></code></pre></div></li>
 </ul>
-<h4 id="2-paraphrase-quality-estimator-velectra">2. Paraphrase Quality Estimator (vELECTRA)<a class="headerlink" href="#2-paraphrase-quality-estimator-velectra" title="Permanent link">&para;</a></h4>
+<h4 id="3-paraphrase-quality-estimator-velectra">3. Paraphrase Quality Estimator (vELECTRA)<a class="headerlink" href="#3-paraphrase-quality-estimator-velectra" title="Permanent link">&para;</a></h4>
 <ul>
-<li><strong>Model</strong>: <a href="https://huggingface.co/ngwgsang/vietquill-velectra-estimator-tsubaki"><code>vietquill-velectra-estimator-tsubaki</code></a></li>
-<li><strong>Base Architecture</strong>: vELECTRA-base.</li>
+<li>
+<p><strong>Models</strong>: one for sentences and one for questions, loaded with <a href="../api/evaluation/"><code>AutoModelForQualityEstimation</code></a>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"><code>ngwgsang/vietquill-velectra-estimator-sentence-tsubaki</code></a></td>
+<td style="text-align: left;">845 MB</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki"><code>ngwgsang/vietquill-velectra-estimator-question-tsubaki</code></a></td>
+<td style="text-align: left;">845 MB</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Base Architecture</strong>: vELECTRA-base.</p>
+</li>
 <li><strong>Output Heads</strong>: Regression heads predicting:<ol>
 <li><code>lexical_score</code>: Measures token substitution / diversity.</li>
 <li><code>syntactic_score</code>: Measures syntactic transformation divergence.</li>
