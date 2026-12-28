@@ -6,7 +6,7 @@ This guide introduces few-shot controllable paraphrasing with Large Language Mod
 
 ### Overview & Motivation
 
-VietQuill's pretrained checkpoints (such as `vit5-base-tsubaki`) provide fast, high-quality paraphrasing with predefined control knobs (`lexical`, `syntactic`, `semantic`). However, you may often encounter scenarios where:
+VietQuill's pretrained checkpoint (`vietquill-base`) provides fast, high-quality paraphrasing with predefined control knobs (`lexical`, `syntactic`, `semantic`). However, you may often encounter scenarios where:
 
 1. **You want to leverage modern LLMs** (e.g., GPT-4o, Claude 3.5, Qwen 2.5, Llama 3.3, DeepSeek) through the OpenAI SDK or OpenRouter.
 2. **You need custom control dimensions** tailored to your specific application domain (e.g., `formality`, `technicality`, `conciseness`, `academic_tone`, `reading_level`, `politeness`).

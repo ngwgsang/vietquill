@@ -43,7 +43,7 @@ pip install vietquill
 
 Utilisez `AutoModelForParaphraseGeneration` pour un contrôle précis des attributs lexicaux, sémantiques et syntaxiques :
 
-Par défaut, cette classe charge **Chimera**, un modèle unique pour les phrases et les questions. Un attribut omis n'est pas contraint.
+Par défaut, cette classe charge **VietQuill Base**, un modèle unique pour les phrases et les questions. Un attribut omis n'est pas contraint.
 
 ```python
 from vietquill import AutoModelForParaphraseGeneration
@@ -139,50 +139,19 @@ print(result)
 ```
 
 ```python
-from vietquill import AutoModelForQualityEstimation
+from vietquill import MetricQualityEstimator
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-)
+estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic"))
 result = estimator.estimate(original, paraphrase)
 print(result)
 ```
 
 ## Liste des modèles (Model list)
 
-Chaque point de contrôle est un modèle unique : chargez les générateurs avec `AutoModelForParaphraseGeneration` et les estimateurs de qualité avec `AutoModelForQualityEstimation`. Sans argument, le générateur charge Chimera.
-
-### Points de contrôle officiels (Official Checkpoints)
-
-Les points de contrôle officiels sur [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) sont répartis en trois séries selon leurs données d'entraînement :
-
-#### Série Chimera (par défaut)
-**Un seul modèle commun** aux phrases déclaratives et aux questions, entraîné sur les données synthétiques et des paires ViQPC. Les valeurs de contrôle sont à l'échelle des métriques réelles (Jaccard sur les mots, similarité d'arbres syntaxiques, BERTScore avec PhoBERT) :
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | `AutoModelForParaphraseGeneration` | 904 MB |
-
-#### Série Tsubaki
-Entraînée sur des corpus de recherche publics (**ViSP** pour les phrases déclaratives, **ViQP** pour les questions). Idéale pour la reformulation standard et les benchmarks :
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-| [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-
-#### Série Ume
-Entraînée sur **100K paires de données synthétiques** comportant des phrases plus longues, plus denses et plus complexes ([`ngwgsang/vietquill-qcpg-100k-synthesis-sentence`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence) pour les phrases, [`ngwgsang/vietquill-qcpg-100k-synthesis-question`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question) pour les questions) :
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
+Le point de contrôle officiel est [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) (904 Mo), chargé par défaut. C'est un modèle unique pour les phrases et les questions en vietnamien, dont les valeurs de contrôle sont à l'échelle des métriques réelles (Jaccard sur les mots, similarité d'arbres syntaxiques, BERTScore avec PhoBERT).
 
 > **Note :** Pour plus d'informations sur chaque modèle, veuillez consulter [Modèles & Points de contrôle](https://ngwgsang.github.io/vietquill/models/).
 

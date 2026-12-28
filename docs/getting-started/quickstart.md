@@ -4,7 +4,7 @@ Get started with VietQuill in less than 5 minutes!
 
 ### 1. Single Sentence Paraphrasing
 
-The primary interface for paraphrase generation is `AutoModelForParaphraseGeneration`. By default it loads [Chimera](generation.md#the-chimera-checkpoint), one model for both sentences and questions.
+The primary interface for paraphrase generation is `AutoModelForParaphraseGeneration`. By default it loads [VietQuill Base](generation.md#the-vietquill-base-checkpoint), one model for both sentences and questions.
 
 ```python
 from vietquill import AutoModelForParaphraseGeneration
@@ -85,21 +85,3 @@ print(model.score([source], [result[0]], dimensions=("lexical", "syntactic")))
 ```
 
 The `semantic` dimension also needs Java and an extra package, see [Installation](installation.md#word-segmentation-for-semantic-scores).
-
-### 6. Estimating Quality with a Neural Model
-
-A neural estimator predicts all three scores in one pass, on its own scale. Use the `sentence` model for statements and the `question` model for questions:
-
-```python
-from vietquill import AutoModelForQualityEstimation
-
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-)
-
-original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
-paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
-
-scores = estimator.estimate(original, paraphrase)
-print(scores)
-```

@@ -43,7 +43,7 @@ pip install vietquill
 
 Sử dụng `AutoModelForParaphraseGeneration` để điều khiển chi tiết các thuộc tính từ vựng (lexical), ngữ nghĩa (semantic) và cú pháp (syntactic).
 
-Mặc định, lớp này tải **Chimera**, một mô hình dùng chung cho cả câu trần thuật và câu hỏi. Thuộc tính nào bạn không truyền thì không bị ràng buộc.
+Mặc định, lớp này tải **VietQuill Base**, một mô hình dùng chung cho cả câu trần thuật và câu hỏi. Thuộc tính nào bạn không truyền thì không bị ràng buộc.
 
 ```python
 from vietquill import AutoModelForParaphraseGeneration
@@ -139,50 +139,19 @@ print(result)
 ```
 
 ```python
-from vietquill import AutoModelForQualityEstimation
+from vietquill import MetricQualityEstimator
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-)
+estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic"))
 result = estimator.estimate(original, paraphrase)
 print(result)
 ```
 
 ## Danh sách mô hình (Model list)
 
-Mỗi checkpoint là một mô hình duy nhất: tải mô hình sinh câu bằng `AutoModelForParaphraseGeneration` và mô hình ước lượng chất lượng bằng `AutoModelForQualityEstimation`. Nếu không truyền tham số, mô hình sinh câu mặc định là Chimera.
-
-### Official Checkpoints
-
-Các checkpoint chính thức trên [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) được chia thành ba dòng mô hình dựa trên dữ liệu huấn luyện:
-
-#### Dòng Chimera (mặc định)
-**Một mô hình chung** cho cả câu trần thuật và câu hỏi, huấn luyện trên dữ liệu tổng hợp cùng các cặp ViQPC. Giá trị điều khiển cùng thang với độ đo thật (Jaccard trên từ, độ tương đồng cây thành phần, BERTScore với PhoBERT):
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | `AutoModelForParaphraseGeneration` | 904 MB |
-
-#### Dòng Tsubaki (Tsubaki Series)
-Được huấn luyện trên các bộ dữ liệu nghiên cứu công khai (**ViSP** cho câu trần thuật, **ViQP** cho câu hỏi). Lý tưởng cho việc viết lại câu thông thường, nghiên cứu và benchmark:
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-| [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-
-#### Dòng Ume (Ume Series)
-Được huấn luyện trên **100K dữ liệu tổng hợp (synthesis)** gồm các câu dài, cấu trúc ngữ pháp phức tạp và phong phú hơn ([`ngwgsang/vietquill-qcpg-100k-synthesis-sentence`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence) cho câu trần thuật, [`ngwgsang/vietquill-qcpg-100k-synthesis-question`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question) cho câu hỏi):
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
+Checkpoint chính thức là [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) (904 MB), được tải mặc định. Đây là một mô hình dùng chung cho cả câu trần thuật và câu hỏi tiếng Việt, với giá trị điều khiển cùng thang với độ đo thật (Jaccard trên từ, độ tương đồng cây thành phần, BERTScore với PhoBERT).
 
 > **Ghi chú:** Để biết thêm thông tin chi tiết về từng mô hình, vui lòng tham khảo [Mô hình & Checkpoint](https://ngwgsang.github.io/vietquill/models/).
 

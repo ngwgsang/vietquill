@@ -31,10 +31,10 @@ class AutoModelForParaphraseGeneration(BaseParaphraseGenerator):
     """
     Paraphrase generator using a single model for every input.
 
-    The control format follows the checkpoint. Joint checkpoints (Chimera, the default) ship a
-    ``vietquill_control.json``: one model handles questions and sentences through a type
-    token, and control values are on the scale of the actual metrics. Checkpoints without that
-    file (Tsubaki, Ume) use the plain ``SEM_ SYN_ LEX_`` prefix.
+    The default checkpoint, VietQuill Base, is a joint model: it handles questions and
+    sentences through a type token, and its control values are on the scale of the actual
+    metrics. Joint checkpoints are recognized by their ``vietquill_control.json``; without that
+    file, the plain ``SEM_ SYN_ LEX_`` prefix is used.
     """
 
     control: Optional[ControlSchema] = None

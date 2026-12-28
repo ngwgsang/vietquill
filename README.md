@@ -43,7 +43,7 @@ pip install vietquill
 
 Using `AutoModelForParaphraseGeneration` for fine-grained control over lexical, semantic, and syntactic attributes.
 
-By default this loads **Chimera**, one model for both sentences and questions. An axis you leave out is not constrained.
+By default this loads **VietQuill Base**, one model for both sentences and questions. An axis you leave out is not constrained.
 
 ```python
 from vietquill import AutoModelForParaphraseGeneration
@@ -114,14 +114,12 @@ paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.DIVERSE)
 print(paraphrase)
 ```
 
-Styles also set decoding defaults: `CONSERVATIVE` uses beam search, `BALANCED` samples with `top_p=0.9, temperature=0.7`, and `DIVERSE` samples with `top_p=0.95, temperature=1.0`, so `BALANCED`/`DIVERSE` outputs vary between calls. Any decoding argument you pass explicitly overrides the preset. `DIVERSE` can lose meaning; pass an estimator to drop candidates below `min_semantic` (80 by default for `DIVERSE`). The estimator is never loaded implicitly:
+Styles also set decoding defaults: `CONSERVATIVE` uses beam search, `BALANCED` samples with `top_p=0.9, temperature=0.7`, and `DIVERSE` samples with `top_p=0.95, temperature=1.0`, so `BALANCED`/`DIVERSE` outputs vary between calls. Any decoding argument you pass explicitly overrides the preset. `DIVERSE` can lose meaning; pass an estimator to drop candidates below `min_semantic` (80 by default for `DIVERSE`). The estimator is never loaded implicitly, and semantic scoring needs Java and `pip install "vietquill[vncorenlp]"`:
 
 ```python
-from vietquill import AutoModelForQualityEstimation
+from vietquill import MetricQualityEstimator
 
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-question-tsubaki"
-)
+estimator = MetricQualityEstimator(dimensions=("semantic",))
 paraphrase = model.paraphrase(sentence, style=ParaphraseStyle.DIVERSE, estimator=estimator)
 ```
 
@@ -150,52 +148,21 @@ print(result)
 ```
 
 ```python
-from vietquill import AutoModelForQualityEstimation
+from vietquill import MetricQualityEstimator
 
 original = "Hôm nay trời đẹp quá, mình muốn đi dạo công viên."
 paraphrase = "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."
 
-estimator = AutoModelForQualityEstimation(
-    "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-)
+estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic"))
 result = estimator.estimate(original, paraphrase)
 print(result)
 ```
 
 ## Model list
 
-Every checkpoint is a single model: load generators with `AutoModelForParaphraseGeneration` and quality estimators with `AutoModelForQualityEstimation`. Without an argument, the generator loads Chimera.
+The official checkpoint is [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) (904 MB), loaded by default. It is one model for both Vietnamese sentences and questions, and its control values are on the scale of the actual metrics (word Jaccard, constituency-tree similarity, PhoBERT BERTScore).
 
-### Official Checkpoints
-
-The official checkpoints on [Hugging Face](https://huggingface.co/collections/ngwgsang/vietquill) are categorized into three series based on training data:
-
-#### Chimera Series (default)
-**One joint model** for both sentences and questions, trained on the synthesized data plus ViQPC pairs. Control values are on the scale of the actual metrics (word Jaccard, constituency-tree similarity, PhoBERT BERTScore):
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-base`](https://huggingface.co/ngwgsang/vietquill-base) | `AutoModelForParaphraseGeneration` | 904 MB |
-
-#### Tsubaki Series
-Trained on public research datasets (**ViSP** for sentences, **ViQP** for questions). Ideal for standard sentence rewriting, research benchmarks, and question variations:
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-tsubaki) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-velectra-estimator-sentence-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-sentence-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-| [`ngwgsang/vietquill-velectra-estimator-question-tsubaki`](https://huggingface.co/ngwgsang/vietquill-velectra-estimator-question-tsubaki) | `AutoModelForQualityEstimation` | 845 MB |
-
-#### Ume Series
-Trained on **100K synthesized data** featuring longer, more structurally complex, and diverse sentences ([`ngwgsang/vietquill-qcpg-100k-synthesis-sentence`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-sentence) for sentences, [`ngwgsang/vietquill-qcpg-100k-synthesis-question`](https://huggingface.co/datasets/ngwgsang/vietquill-qcpg-100k-synthesis-question) for questions):
-
-| Model | Class | Size |
-| :--- | :--- | :--- |
-| [`ngwgsang/vietquill-vit5-base-sentence-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-sentence-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-| [`ngwgsang/vietquill-vit5-base-question-ume`](https://huggingface.co/ngwgsang/vietquill-vit5-base-question-ume) | `AutoModelForParaphraseGeneration` | 2.09 GB |
-
-> **Note:** For more information about each model, please refer to [Models & Checkpoints](https://ngwgsang.github.io/vietquill/models/).
+> **Note:** For more information about the model, please refer to [Models & Checkpoints](https://ngwgsang.github.io/vietquill/models/).
 
 ## One More Thing...
 

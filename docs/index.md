@@ -30,7 +30,7 @@
     ```python
     from vietquill import AutoModelForParaphraseGeneration, ParaphraseStyle
 
-    # Load the default Chimera model (sentences and questions)
+    # Load VietQuill Base (sentences and questions)
     model = AutoModelForParaphraseGeneration()
 
     # Generate with balanced style preset
@@ -45,11 +45,9 @@
 
 === "Quality Estimation"
     ```python
-    from vietquill import AutoModelForQualityEstimation
+    from vietquill import MetricQualityEstimator
 
-    estimator = AutoModelForQualityEstimation(
-        "ngwgsang/vietquill-velectra-estimator-sentence-tsubaki"
-    )
+    estimator = MetricQualityEstimator(dimensions=("lexical", "syntactic"))
     scores = estimator.estimate(
         "Hôm nay trời đẹp quá, mình muốn đi dạo công viên.",
         "Thời tiết hôm nay thật tuyệt, tôi muốn tản bộ trong công viên."

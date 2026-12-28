@@ -25,13 +25,13 @@ pip install -e .
 
 ### Word Segmentation for Semantic Scores
 
-`model.score(...)` and `MetricQualityEstimator` compute semantic scores on text segmented by VnCoreNLP, as in the Chimera training labels. This needs Java and an optional dependency:
+`model.score(...)` and `MetricQualityEstimator` compute semantic scores on text segmented by VnCoreNLP, as in the training labels of VietQuill Base. This needs Java and an optional dependency:
 
 ```bash
 pip install "vietquill[vncorenlp]"
 ```
 
-Syntactic scores depend on the parser version. To match the Chimera labels exactly, use the same Stanza release:
+Syntactic scores depend on the parser version. To match those labels exactly, use the same Stanza release:
 
 ```bash
 pip install stanza==1.14.0
@@ -60,7 +60,7 @@ Then preview with `mkdocs serve`.
 
 ### GPU Acceleration Setup (PyTorch with CUDA)
 
-VietQuill models use Seq2Seq transformers (such as ViT5) and neural estimators (vELECTRA). A CUDA-enabled GPU significantly speeds up inference.
+VietQuill models use Seq2Seq transformers (such as ViT5) and PhoBERT for semantic scores. A CUDA-enabled GPU significantly speeds up inference.
 
 If you have an NVIDIA GPU, install the appropriate PyTorch build according to your CUDA driver:
 
