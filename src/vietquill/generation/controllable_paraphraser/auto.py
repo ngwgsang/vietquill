@@ -171,6 +171,7 @@ class AutoModelForParaphraseGeneration(BaseParaphraseGenerator):
         if guidance < 0:
             raise ValueError(f"guidance must be >= 0, got {guidance}")
         lexical_relative = kwargs.pop("lexical_relative", None)
+        self._check_level("lexical_relative", lexical_relative)
         explicit_lexical = kwargs.get("lexical") is not None
         levels = self._pop_controls(kwargs, NO_CONTROLS)
         if lexical_relative is not None and not explicit_lexical:

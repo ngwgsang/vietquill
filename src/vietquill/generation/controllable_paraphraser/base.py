@@ -50,10 +50,19 @@ class BaseParaphraseGenerator(ABC):
             for key, value in STYLE_DECODING[style].items():
                 kwargs.setdefault(key, value)
 
-        return {
+        levels = {
             key: kwargs.pop(key, defaults[key])
             for key in ("semantic", "syntactic", "lexical")
         }
+        for key, value in levels.items():
+            BaseParaphraseGenerator._check_level(key, value)
+        return levels
+
+    @staticmethod
+    def _check_level(name: str, value: Optional[float]) -> None:
+        """Rejects a requested level outside [0, 100] (None means no request)."""
+        if value is not None and not 0 <= value <= 100:
+            raise ValueError(f"{name} must be between 0 and 100, got {value}")
 
     @classmethod
     def _resolve_controls(cls, kwargs: Dict[str, Any]) -> Tuple[int, int, int]:

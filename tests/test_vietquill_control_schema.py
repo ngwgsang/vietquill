@@ -105,6 +105,16 @@ def test_kind_can_be_forced_or_disabled(generator):
         generator.paraphrase("a", kind="exclamation")
 
 
+@pytest.mark.parametrize(
+    "level", [{"semantic": -1}, {"syntactic": 101}, {"lexical": -5}, {"lexical_relative": 150}]
+)
+def test_levels_outside_0_100_are_rejected(generator, level):
+    name = next(iter(level))
+    with pytest.raises(ValueError, match=name):
+        generator.paraphrase("hôm nay trời đẹp .", max_length=8, **level)
+    assert generator.inputs == []
+
+
 def test_absolute_lexical_is_converted_to_relative(schema):
     # Expected overlap at SEM 85 is about 53.6, so 40 is below normal.
     assert schema.to_relative_lexical(40, 85) == pytest.approx(22.85, abs=0.01)
